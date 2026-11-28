@@ -99,3 +99,13 @@ class BuilderBenchmarkTests(unittest.TestCase):
         navigation = [c for c in report["static_checks"] if c["check"] == "navigation-markup"]
         self.assertEqual(navigation[0]["status"], "pass")
         self.assertEqual(report["browser_functionality"], "unverified")
+
+    def test_malformed_generated_hrefs_do_not_crash_preflight(self):
+        brief = self.briefs["contractor"]
+        self.write_site(brief)
+        homepage = self.root / "index.html"
+        homepage.write_text(homepage.read_text().replace('href="/quote/"', 'href="https://[invalid-host/"'))
+        report = evaluate_export(self.root, brief)
+        failed = [c for c in report["static_checks"] if c["check"] == "navigation-markup"]
+        self.assertEqual(failed[0]["status"], "fail")
+        self.assertEqual(report["browser_functionality"], "unverified")
