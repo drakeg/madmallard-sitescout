@@ -9,6 +9,17 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(result["internal_links"], ["https://example.com/book"])
         self.assertEqual(result["forms"][0]["method"], "POST")
         self.assertTrue(result["forms"][0]["fields"][0]["required"])
+    def test_malformed_source_urls_are_ignored_without_crashing(self):
+        html = ('<a href="https://[invalid-host/">Bad</a>'
+                '<a href="/contact/">Good</a>'
+                '<img src="https://[invalid-host/" alt="Untrusted">'
+                '<form action="https://[invalid-host/"><input name="email"></form>')
+        report = inventory(html, "https://example.com/")
+        self.assertEqual(report["internal_links"], ["https://example.com/contact/"])
+        self.assertEqual(report["external_links"], [])
+        self.assertEqual(report["images"][0]["src"], "")
+        self.assertEqual(report["forms"][0]["action"], "")
+
     def test_rejects_invalid_base_url(self):
         with self.assertRaises(ValueError):
             inventory("<h1>Hello</h1>", "file:///tmp/demo.html")
