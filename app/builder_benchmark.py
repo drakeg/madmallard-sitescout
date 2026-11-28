@@ -79,7 +79,10 @@ def _local_html_target(href):
     """Resolve markup links only; no requests and no browser navigation claims."""
     if not isinstance(href, str) or not href.strip():
         return None
-    url = urlsplit(urljoin("https://benchmark.invalid/index.html", href.strip()))
+    try:
+        url = urlsplit(urljoin("https://benchmark.invalid/index.html", href.strip()))
+    except ValueError:
+        return None
     if url.scheme != "https" or url.netloc != "benchmark.invalid":
         return None
     path = posixpath.normpath(unquote(url.path))
