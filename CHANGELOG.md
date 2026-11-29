@@ -100,3 +100,8 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 ## Unreleased — SS-058
 
 - Strengthen offline README badge validation to require the existing linked, dynamic real-browser QA workflow status badge. Reconcile the backlog and sprint record without claiming live website verification.
+
+## Unreleased — SS-059
+
+- Extend the builder benchmark with an offline homepage navigation-markup gate, rejecting third-party lookalike destinations while retaining explicit unverified browser behavior. Include success and failure regression tests.
+- Harden the shared saved-HTML inventory against malformed URL literals in link, image and form markup, with regression coverage.

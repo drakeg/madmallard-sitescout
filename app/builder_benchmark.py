@@ -7,6 +7,8 @@ import argparse
 import json
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urljoin, urlsplit
+import posixpath
 
 from app.inventory import inventory
 
@@ -26,8 +28,13 @@ class _PageMeta(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.viewport = False
+        self.links = []
 
     def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if isinstance(href, str):
+                self.links.append(href)
         if tag != "meta":
             return
         attrs = dict(attrs)
@@ -67,6 +74,22 @@ def safe_artifact_path(value):
     return path
 
 
+
+def _local_html_target(href):
+    """Resolve markup links only; no requests and no browser navigation claims."""
+    if not isinstance(href, str) or not href.strip():
+        return None
+    try:
+        url = urlsplit(urljoin("https://benchmark.invalid/index.html", href.strip()))
+    except ValueError:
+        return None
+    if url.scheme != "https" or url.netloc != "benchmark.invalid":
+        return None
+    path = posixpath.normpath(unquote(url.path))
+    if url.path.endswith("/") or path == "/":
+        path = posixpath.join(path, "index.html")
+    return path.lstrip("/")
+
 def evaluate_export(root, brief):
     if not isinstance(brief, dict) or not isinstance(brief.get("required_pages"), list):
         raise ValueError("A benchmark brief is required")
@@ -79,6 +102,7 @@ def evaluate_export(root, brief):
     if any(page.is_symlink() for page in html_files):
         raise ValueError("Generated export contains an HTML symlink")
     checks = []
+    home_links = None
 
     def check(page, code, passed, evidence):
         checks.append({"page": page, "check": code,
@@ -104,6 +128,8 @@ def evaluate_export(root, brief):
               "Nonempty source H1 detected" if headings else "Nonempty source H1 missing")
         meta = _PageMeta()
         meta.feed(html)
+        if relative == "index.html":
+            home_links = {_local_html_target(link) for link in meta.links}
         check(relative, "mobile-viewport", meta.viewport,
               "Device-width viewport declared" if meta.viewport else "Device-width viewport absent")
         if relative == brief["form_page"]:
@@ -114,6 +140,12 @@ def evaluate_export(root, brief):
             check(relative, "form-markup", found,
                   "POST form with named expected fields detected" if found else
                   "Expected named POST form fields not detected in source")
+    if home_links is not None:
+        destinations = [p for p in brief["required_pages"] if p != "index.html"]
+        missing = [p for p in destinations if p not in home_links]
+        check("index.html", "navigation-markup", not missing,
+              "Homepage contains local links to required pages" if not missing else
+              "Missing homepage links to required pages: " + ", ".join(missing))
     totals = {
         "pass": sum(c["status"] == "pass" for c in checks),
         "fail": sum(c["status"] == "fail" for c in checks),

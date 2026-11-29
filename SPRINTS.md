@@ -173,3 +173,7 @@ After merging #53 and #54 with successful hosted CI, reconcile only completed sc
 ### SS-058 — browser QA status badge enforcement
 
 The README links the dynamic real-Chromium workflow badge alongside CI. The offline badge validator now fails when the browser workflow or its linked live-status badge is removed. The badge reports GitHub Actions status, **not** evidence of third-party site performance, real form delivery, or production readiness. Continue SS-005/SS-006 license and benchmark evaluation, and keep SS-021 public-capture security gates open.
+
+### SS-059 — static generated-site navigation evidence
+
+Add offline homepage anchor coverage for every required page in all three fictional builder briefs. Relative and root-local links count; external lookalike URLs do not. This is source evidence only, not proof of functional clicks, correct deployment routing or mobile behavior. Run unit tests and CI before marking complete.

@@ -18,6 +18,14 @@ class SiteParser(HTMLParser):
         self._capture = None
         self._form = None
 
+    def _resolve(self, value):
+        try:
+            target = urljoin(self.base_url, value or "")
+            urlparse(target)  # Reject malformed host literals before storing the URL.
+            return target
+        except (TypeError, ValueError):
+            return ""
+
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "html":
@@ -31,13 +39,13 @@ class SiteParser(HTMLParser):
         if tag == "title" or tag in ("h1", "h2", "h3"):
             self._capture = [tag, ""]
         if tag == "a" and attrs.get("href"):
-            target = urljoin(self.base_url, attrs["href"])
-            if urlparse(target).scheme in ("http", "https"):
+            target = self._resolve(attrs["href"])
+            if target and urlparse(target).scheme in ("http", "https"):
                 self.links.append(target)
         if tag == "img":
-            self.images.append({"src": urljoin(self.base_url, attrs.get("src", "")), "alt": attrs.get("alt", "")})
+            self.images.append({"src": self._resolve(attrs.get("src", "")), "alt": attrs.get("alt", "")})
         if tag == "form":
-            self._form = {"method": attrs.get("method", "get").upper(), "action": urljoin(self.base_url, attrs.get("action", "")), "fields": []}
+            self._form = {"method": attrs.get("method", "get").upper(), "action": self._resolve(attrs.get("action", "")), "fields": []}
         if tag in ("input", "select", "textarea") and self._form is not None:
             self._form["fields"].append({"name": attrs.get("name", ""), "type": attrs.get("type", tag), "required": "required" in attrs})
     def handle_data(self, data):

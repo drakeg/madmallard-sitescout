@@ -21,10 +21,14 @@ class BuilderBenchmarkTests(unittest.TestCase):
             form = ('<form method="post" action="/api/test-inquiry">'
                     '<input name="name"><input name="email"><textarea name="message"></textarea></form>'
                     if page == brief["form_page"] and include_form else "")
+            nav = '<nav>' + ''.join(
+                '<a href="/' + p.removesuffix('index.html') + '">' + p + '</a>'
+                for p in brief["required_pages"] if p != "index.html"
+            ) + '</nav>' if page == "index.html" else ""
             target.write_text(
                 '<!doctype html><html><head><title>Fictional example</title>'
                 '<meta name="viewport" content="width=device-width,initial-scale=1">'
-                '</head><body><h1>Fictional site</h1>' + form + '</body></html>',
+                '</head><body><h1>Fictional site</h1>' + nav + form + '</body></html>',
                 encoding="utf-8",
             )
 
@@ -73,3 +77,35 @@ class BuilderBenchmarkTests(unittest.TestCase):
         (self.root / "index.html").write_text("x" * 512001)
         with self.assertRaises(ValueError):
             evaluate_export(self.root, brief)
+
+    def test_homepage_navigation_requires_local_links_for_each_required_page(self):
+        brief = self.briefs["contractor"]
+        self.write_site(brief)
+        homepage = self.root / "index.html"
+        homepage.write_text(homepage.read_text().replace('href="/quote/"', 'href="https://elsewhere.invalid/quote/"'))
+        report = evaluate_export(self.root, brief)
+        failed = [c for c in report["static_checks"] if c["check"] == "navigation-markup"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0]["status"], "fail")
+        self.assertIn("quote/index.html", failed[0]["evidence"])
+        self.assertEqual(report["browser_functionality"], "unverified")
+
+    def test_homepage_relative_and_root_links_pass_without_browser_claim(self):
+        brief = self.briefs["cafe"]
+        self.write_site(brief)
+        homepage = self.root / "index.html"
+        homepage.write_text(homepage.read_text().replace('href="/menu/"', 'href="menu/index.html"'))
+        report = evaluate_export(self.root, brief)
+        navigation = [c for c in report["static_checks"] if c["check"] == "navigation-markup"]
+        self.assertEqual(navigation[0]["status"], "pass")
+        self.assertEqual(report["browser_functionality"], "unverified")
+
+    def test_malformed_generated_hrefs_do_not_crash_preflight(self):
+        brief = self.briefs["contractor"]
+        self.write_site(brief)
+        homepage = self.root / "index.html"
+        homepage.write_text(homepage.read_text().replace('href="/quote/"', 'href="https://[invalid-host/"'))
+        report = evaluate_export(self.root, brief)
+        failed = [c for c in report["static_checks"] if c["check"] == "navigation-markup"]
+        self.assertEqual(failed[0]["status"], "fail")
+        self.assertEqual(report["browser_functionality"], "unverified")
