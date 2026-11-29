@@ -181,3 +181,7 @@ Add offline homepage anchor coverage for every required page in all three fictio
 ### SS-060 — offline link-target coverage for generated sites
 
 Extend the deterministic builder export preflight to flag links from any required page to absent local HTML files. Ignore fragments, third-party links and non-HTML assets without claiming they work. Run unit and browser checks before closing; the gate still does not run JavaScript, follow deployed routes or prove real inquiry delivery.
+
+### SS-061 — form action origin safety in generated-site benchmarks
+
+Add an offline POST form action origin check to the three fictional SMB briefs. Require an explicit same-origin action and reject absent, third-party, HTTP downgrade and malformed action URLs. Preserve the separate unverified form-delivery gate; the static check never submits a form or proves a handler exists.
