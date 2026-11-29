@@ -109,3 +109,38 @@ class BuilderBenchmarkTests(unittest.TestCase):
         failed = [c for c in report["static_checks"] if c["check"] == "navigation-markup"]
         self.assertEqual(failed[0]["status"], "fail")
         self.assertEqual(report["browser_functionality"], "unverified")
+
+    def test_missing_local_page_link_is_reported_from_non_home_page(self):
+        brief = self.briefs["contractor"]
+        self.write_site(brief)
+        page = self.root / "services/index.html"
+        page.write_text(page.read_text().replace("</body>", '<a href="../missing/">Missing</a></body>'))
+        report = evaluate_export(self.root, brief)
+        failed = [c for c in report["static_checks"]
+                  if c["check"] == "local-link-targets" and c["status"] == "fail"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0]["page"], "services/index.html")
+        self.assertIn("missing/index.html", failed[0]["evidence"])
+        self.assertEqual(report["browser_functionality"], "unverified")
+
+    def test_fragments_external_and_assets_do_not_count_as_missing_pages(self):
+        brief = self.briefs["cafe"]
+        self.write_site(brief)
+        page = self.root / "menu/index.html"
+        page.write_text(page.read_text().replace("</body>",
+            '<a href="#special">Anchor</a><a href="https://outside.example/">External</a>'
+            '<a href="/assets/logo.png">Image</a><a href="/">Home</a></body>'))
+        report = evaluate_export(self.root, brief)
+        self.assertFalse([c for c in report["static_checks"]
+                          if c["check"] == "local-link-targets" and c["status"] == "fail"])
+
+    def test_html_file_and_directory_links_resolve_against_current_page(self):
+        brief = self.briefs["rv-repair"]
+        self.write_site(brief)
+        page = self.root / "services/index.html"
+        page.write_text(page.read_text().replace("</body>",
+            '<a href="../request-service/index.html">Book</a>'
+            '<a href="../">Home</a></body>'))
+        report = evaluate_export(self.root, brief)
+        self.assertFalse([c for c in report["static_checks"]
+                          if c["check"] == "local-link-targets" and c["status"] == "fail"])

@@ -75,19 +75,22 @@ def safe_artifact_path(value):
 
 
 
-def _local_html_target(href):
+def _local_html_target(href, source_page="index.html"):
     """Resolve markup links only; no requests and no browser navigation claims."""
-    if not isinstance(href, str) or not href.strip():
+    if not isinstance(href, str) or not href.strip() or href.lstrip().startswith("#"):
         return None
     try:
-        url = urlsplit(urljoin("https://benchmark.invalid/index.html", href.strip()))
+        base = "https://benchmark.invalid/" + source_page
+        url = urlsplit(urljoin(base, href.strip()))
     except ValueError:
         return None
     if url.scheme != "https" or url.netloc != "benchmark.invalid":
         return None
     path = posixpath.normpath(unquote(url.path))
-    if url.path.endswith("/") or path == "/":
+    if not posixpath.splitext(path)[1] and not path.endswith(".html"):
         path = posixpath.join(path, "index.html")
+    if not path.endswith(".html"):
+        return None  # Non-HTML assets and framework routes are outside this static gate.
     return path.lstrip("/")
 
 def evaluate_export(root, brief):
@@ -103,6 +106,7 @@ def evaluate_export(root, brief):
         raise ValueError("Generated export contains an HTML symlink")
     checks = []
     home_links = None
+    page_links = {}
 
     def check(page, code, passed, evidence):
         checks.append({"page": page, "check": code,
@@ -128,8 +132,10 @@ def evaluate_export(root, brief):
               "Nonempty source H1 detected" if headings else "Nonempty source H1 missing")
         meta = _PageMeta()
         meta.feed(html)
+        links = {_local_html_target(link, relative) for link in meta.links}
+        page_links[relative] = {link for link in links if link is not None}
         if relative == "index.html":
-            home_links = {_local_html_target(link) for link in meta.links}
+            home_links = page_links[relative]
         check(relative, "mobile-viewport", meta.viewport,
               "Device-width viewport declared" if meta.viewport else "Device-width viewport absent")
         if relative == brief["form_page"]:
@@ -146,6 +152,13 @@ def evaluate_export(root, brief):
         check("index.html", "navigation-markup", not missing,
               "Homepage contains local links to required pages" if not missing else
               "Missing homepage links to required pages: " + ", ".join(missing))
+    # Check only local HTML targets against the bounded saved export; no browser requests.
+    exported_pages = {p.relative_to(root).as_posix() for p in html_files}
+    for source, targets in sorted(page_links.items()):
+        broken = sorted(p for p in targets if p not in exported_pages)
+        check(source, "local-link-targets", not broken,
+              "Local HTML link targets exist in export" if not broken else
+              "Missing local HTML targets: " + ", ".join(broken[:10]))
     totals = {
         "pass": sum(c["status"] == "pass" for c in checks),
         "fail": sum(c["status"] == "fail" for c in checks),

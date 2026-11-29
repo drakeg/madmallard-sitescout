@@ -177,3 +177,7 @@ The README links the dynamic real-Chromium workflow badge alongside CI. The offl
 ### SS-059 — static generated-site navigation evidence
 
 Add offline homepage anchor coverage for every required page in all three fictional builder briefs. Relative and root-local links count; external lookalike URLs do not. This is source evidence only, not proof of functional clicks, correct deployment routing or mobile behavior. Run unit tests and CI before marking complete.
+
+### SS-060 — offline link-target coverage for generated sites
+
+Extend the deterministic builder export preflight to flag links from any required page to absent local HTML files. Ignore fragments, third-party links and non-HTML assets without claiming they work. Run unit and browser checks before closing; the gate still does not run JavaScript, follow deployed routes or prove real inquiry delivery.
