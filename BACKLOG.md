@@ -110,4 +110,6 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 
 | SS-058 | P1 | 1 | Reconcile merged website QA and README workflow badges | Update closed scope status for confirmed merged and tested stories, add real-browser QA dynamic CI badge, maintain accurate distinction between UI smoke and live-site verification | DONE (dynamic browser QA badge present; CI validation guard added; live third-party verification remains out of scope) |
 
-| SS-059 | P0 | 2 | Builder navigation-markup preflight | Require homepage anchors to all required fictional brief pages; reject external lookalike links; retain unverified browser navigation; add tests and docs | IN REVIEW |
+| SS-059 | P0 | 2 | Builder navigation-markup preflight | Require homepage anchors to all required fictional brief pages; reject external lookalike links; retain unverified browser navigation; add tests and docs | DONE (merged #61, main CI and Chromium QA green) |
+
+| SS-060 | P0 | 2 | Missing internal page targets in exported builder sites | Flag links to HTML pages absent from the static export; distinguish fragments/external/assets; tests and documentation | IN REVIEW |
