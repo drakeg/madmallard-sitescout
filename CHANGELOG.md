@@ -105,3 +105,7 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 
 - Extend the builder benchmark with an offline homepage navigation-markup gate, rejecting third-party lookalike destinations while retaining explicit unverified browser behavior. Include success and failure regression tests.
 - Harden the shared saved-HTML inventory against malformed URL literals in link, image and form markup, with regression coverage.
+
+## Unreleased — SS-060
+
+- Add static local HTML link-target checks across required generated pages, highlighting links to missing exported files while excluding fragments, external sites and non-HTML assets. Preserve unverified browser/navigation status.
