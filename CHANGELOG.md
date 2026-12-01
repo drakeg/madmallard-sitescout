@@ -109,3 +109,7 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 ## Unreleased — SS-060
 
 - Add static local HTML link-target checks across required generated pages, highlighting links to missing exported files while excluding fragments, external sites and non-HTML assets. Preserve unverified browser/navigation status.
+
+## Unreleased — SS-061
+
+- Add a source-only same-origin POST form action check to builder export benchmarks; test missing, unsafe and local-relative actions without claiming real inquiry receipt.

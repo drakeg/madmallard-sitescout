@@ -29,8 +29,13 @@ class _PageMeta(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.viewport = False
         self.links = []
+        self.forms = []
 
     def handle_starttag(self, tag, attrs):
+        if tag == "form":
+            form_attrs = dict(attrs)
+            self.forms.append({"method": str(form_attrs.get("method") or "get").upper(),
+                               "action": form_attrs.get("action")})
         if tag == "a":
             href = dict(attrs).get("href")
             if isinstance(href, str):
@@ -93,6 +98,17 @@ def _local_html_target(href, source_page="index.html"):
         return None  # Non-HTML assets and framework routes are outside this static gate.
     return path.lstrip("/")
 
+def _same_origin_form_action(action, source_page):
+    """Static action origin evidence only, without submitting forms."""
+    if not isinstance(action, str) or not action.strip() or action.strip().startswith("#"):
+        return False
+    try:
+        url = urlsplit(urljoin("https://benchmark.invalid/" + source_page, action.strip()))
+    except ValueError:
+        return False
+    return url.scheme == "https" and url.netloc == "benchmark.invalid"
+
+
 def evaluate_export(root, brief):
     if not isinstance(brief, dict) or not isinstance(brief.get("required_pages"), list):
         raise ValueError("A benchmark brief is required")
@@ -146,6 +162,11 @@ def evaluate_export(root, brief):
             check(relative, "form-markup", found,
                   "POST form with named expected fields detected" if found else
                   "Expected named POST form fields not detected in source")
+            actions = [f["action"] for f in meta.forms if f["method"] == "POST"]
+            local_action = any(_same_origin_form_action(action, relative) for action in actions)
+            check(relative, "form-action-origin", local_action,
+                  "POST form has an explicit local same-origin action" if local_action else
+                  "No POST form has an explicit local same-origin action")
     if home_links is not None:
         destinations = [p for p in brief["required_pages"] if p != "index.html"]
         missing = [p for p in destinations if p not in home_links]

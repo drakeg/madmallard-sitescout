@@ -144,3 +144,31 @@ class BuilderBenchmarkTests(unittest.TestCase):
         report = evaluate_export(self.root, brief)
         self.assertFalse([c for c in report["static_checks"]
                           if c["check"] == "local-link-targets" and c["status"] == "fail"])
+
+    def test_form_action_rejects_missing_external_and_unsafe_target(self):
+        brief = self.briefs["contractor"]
+        actions_to_reject = ("", "https://forms.vendor.invalid/submit",
+                             "http://benchmark.invalid/inquiry", "javascript:alert(1)",
+                             "https://[bad/")
+        for action in actions_to_reject:
+            with self.subTest(action=action):
+                self.write_site(brief)
+                page = self.root / brief["form_page"]
+                page.write_text(page.read_text().replace('action="/api/test-inquiry"',
+                                                          'action="' + action + '"'))
+                report = evaluate_export(self.root, brief)
+                checks = [x for x in report["static_checks"] if x["check"] == "form-action-origin"]
+                self.assertEqual(len(checks), 1)
+                self.assertEqual(checks[0]["status"], "fail")
+                self.assertEqual(report["form_delivery"], "unverified")
+
+    def test_local_relative_form_action_is_source_evidence_only(self):
+        brief = self.briefs["cafe"]
+        self.write_site(brief)
+        page = self.root / brief["form_page"]
+        page.write_text(page.read_text().replace('action="/api/test-inquiry"',
+                                                  'action="../api/test-inquiry"'))
+        report = evaluate_export(self.root, brief)
+        check = next(x for x in report["static_checks"] if x["check"] == "form-action-origin")
+        self.assertEqual(check["status"], "pass")
+        self.assertEqual(report["form_delivery"], "unverified")
