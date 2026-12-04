@@ -14,6 +14,8 @@ jobs:
       - run: python scripts/check_builder_candidates.py
       - run: python -m compileall -q app api scripts tests
       - run: python -m unittest discover -s tests -v
+      - name: Validate white-label branding
+        run: node scripts/test_branding.cjs
       - name: Test browser report import and export workflow
         run: node scripts/test_dashboard_site_report.cjs
       - name: Verify trusted LAN binding and default-off capture
