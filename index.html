@@ -29,11 +29,26 @@
 </head>
 <body>
 <header>
-  <div class="eyebrow">Mad Mallard Solutions · Development workspace</div>
-  <h1>SiteScout</h1>
+  <div class="eyebrow" id="brand-company">Mad Mallard Solutions · Development workspace</div>
+  <h1 id="brand-product">SiteScout</h1>
   <p>Discover website opportunities, understand existing sites, and build better replacements. The platform is under active development.</p>
 </header>
 <main>
+  <details id="branding-settings">
+    <summary>Workspace branding</summary>
+    <p>Customize this browser session and printable customer reports. No account or server-wide settings are changed.</p>
+    <form id="branding-form">
+      <label for="brand-name-input">Product name</label>
+      <input id="brand-name-input" maxlength="80" required value="SiteScout">
+      <label for="brand-company-input">Company name</label>
+      <input id="brand-company-input" maxlength="80" required value="Mad Mallard Solutions">
+      <label for="brand-color-input">Report accent color</label>
+      <input id="brand-color-input" type="color" value="#173a51">
+      <button type="submit">Apply branding</button>
+      <button type="button" class="secondary" id="brand-reset">Reset branding</button>
+    </form>
+    <p id="brand-status" role="status">Default branding active.</p>
+  </details>
   <section class="explainer" aria-labelledby="how-it-works">
     <h2 id="how-it-works">What SiteScout actually does</h2>
     <p>SiteScout is an <strong>early-stage website inspection and improvement planner</strong>, not a full website audit or a redesign generator yet. It captures the source HTML of up to three authorized HTTPS pages, examines what's declared in that HTML, and helps you decide what deserves manual testing or improvement.</p>
@@ -141,6 +156,30 @@
   <footer><p>Service health: <span id="health" role="status">Checking…</span> · <a href="/api/health">API health JSON</a> · <a href="https://github.com/drakeg/madmallard-sitescout">Source repository</a></p></footer>
 </main>
 <script>
+  const defaultBrand=Object.freeze({name:'SiteScout',company:'Mad Mallard Solutions',accent:'#173a51'});
+  let activeBrand={...defaultBrand};
+  function applyBrand(name,company,accent){
+    name=String(name).trim(); company=String(company).trim();
+    if(!name||!company||name.length>80||company.length>80||!/^#[0-9a-fA-F]{6}$/.test(accent))return false;
+    activeBrand={name,company,accent};
+    document.title=company+' — '+name;
+    document.getElementById('brand-product').textContent=name;
+    document.getElementById('brand-company').textContent=company+' · Development workspace';
+    document.getElementById('brand-status').textContent='Branding applied for this session.';
+    return true;
+  }
+  document.getElementById('branding-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!applyBrand(document.getElementById('brand-name-input').value,document.getElementById('brand-company-input').value,document.getElementById('brand-color-input').value)){
+      document.getElementById('brand-status').textContent='Enter valid names and a six-digit hex color.';
+    }
+  });
+  document.getElementById('brand-reset').addEventListener('click',()=>{
+    document.getElementById('brand-name-input').value=defaultBrand.name;
+    document.getElementById('brand-company-input').value=defaultBrand.company;
+    document.getElementById('brand-color-input').value=defaultBrand.accent;
+    applyBrand(defaultBrand.name,defaultBrand.company,defaultBrand.accent);
+  });
   document.getElementById('capture-live').addEventListener('click',async()=>{
     const results=document.getElementById('results');
     const url=document.getElementById('url').value;
@@ -580,9 +619,9 @@
     return '<!doctype html><html lang="en"><head><meta charset="utf-8">'+
       '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">'+
       '<meta name="viewport" content="width=device-width,initial-scale=1">'+
-      '<title>SiteScout report — '+hostname+'</title>'+
+      '<title>'+esc(activeBrand.name)+' report — '+hostname+'</title>'+
       '<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1.5rem;color:#152536;line-height:1.5}'+
-      'h1,h2{color:#173a51}h2{border-bottom:1px solid #bacbd5;padding-bottom:.4rem}'+
+      'h1,h2{color:'+activeBrand.accent+'}h2{border-bottom:1px solid #bacbd5;padding-bottom:.4rem}'+
       'dt{font-weight:700}dd{margin:0 0 .7rem}li{break-inside:avoid;margin-bottom:1.2rem}'+
       '.notice{padding:1rem;border:1px solid #8e9da6;background:#f3f7fa}'+
       '@media print{body{margin:0;padding:0}.notice{background:#fff}h2{break-after:avoid}}</style></head><body>'+
@@ -596,7 +635,7 @@
       line('Forms requiring delivery testing',forms.length)+
       line('Suggested improvements requiring review',findings.length)+
       '</dl><h2>How this inspection works</h2>'+
-      '<p>SiteScout reads captured source HTML from authorized public HTTPS pages. It checks document metadata, headings, images, links and form markup, flags evidence-based review items and proposes verification steps. It does not execute page JavaScript or independently confirm user journeys, SEO results, performance, compliance or inbox delivery.</p>'+
+      '<p>'+esc(activeBrand.name)+' reads captured source HTML from authorized public HTTPS pages. It checks document metadata, headings, images, links and form markup, flags evidence-based review items and proposes verification steps. It does not execute page JavaScript or independently confirm user journeys, SEO results, performance, compliance or inbox delivery.</p>'+
       '<h2>Recommended next steps for the site owner</h2>'+
       (nextItems?'<ol>'+nextItems+'</ol>':'<p>Next steps not available in this report.</p>')+
       '<h2>Page-by-page evidence</h2>'+
@@ -607,7 +646,7 @@
       (formDetails?'<ol>'+formDetails+'</ol>':'<p>No static form markup was detected.</p>')+
       '<h2>Forms requiring human verification</h2>'+
       (formItems?'<ol>'+formItems+'</ol>':'<p>No form elements detected in the supplied pages.</p>')+
-      '<p>Prepared by Mad Mallard SiteScout — review findings against the live authorized site before customer delivery.</p>'+
+      '<p>Prepared by '+esc(activeBrand.company)+' · '+esc(activeBrand.name)+' — review findings against the live authorized site before customer delivery.</p>'+
       '</body></html>';
   }
   printableReportExport.addEventListener('click',()=>{

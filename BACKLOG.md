@@ -115,3 +115,7 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 | SS-060 | P0 | 2 | Missing internal page targets in exported builder sites | Flag links to HTML pages absent from the static export; distinguish fragments/external/assets; tests and documentation | DONE (merged #62; main CI and Chromium QA green) |
 
 | SS-061 | P0 | 2 | Static form action origin preflight | Flag missing, external or unsafe POST targets in generated HTML; require explicit same-origin action without claiming delivery; regression tests | IN REVIEW |
+
+| SS-062 | P0 | 2 | White-label foundation | Session-scoped branding GUI, validated names and accent, branded printable reports; tests | IN REVIEW |
+| SS-063 | P0 | 2 | Deployment-wide branding | Authenticated persistent settings, logos, theme tokens and consistent export identity | TODO |
+| SS-064 | P0 | 2 | Integration white-label gate | Verify licenses, notices, API/headless integration and redistribution rights before adopting each engine | TODO |
