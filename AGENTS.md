@@ -23,3 +23,6 @@ Follow the centralized standards at [drakeg/madmallard-repository-standards](htt
 
 ## Capture security gate
 Never enable capture by default or expose the capture worker on a public interface without TLS, authenticated user sessions, shared rate limits and audit logging. Validate SSRF protections and token rejection in CI. Treat all captured HTML as untrusted data.
+
+## White-label integration gate
+Prefer headless/API integrations behind the unified SiteScout interface. Before adopting any engine, record its license, redistribution and commercial-use terms, required notices, branding/trademark constraints and operational cost. Never remove mandatory attribution. Customer-facing branding must be configurable without rebuilding containers; track any incomplete surfaces in the backlog.

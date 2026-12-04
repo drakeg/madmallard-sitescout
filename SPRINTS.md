@@ -185,3 +185,6 @@ Extend the deterministic builder export preflight to flag links from any require
 ### SS-061 — form action origin safety in generated-site benchmarks
 
 Add an offline POST form action origin check to the three fictional SMB briefs. Require an explicit same-origin action and reject absent, third-party, HTTP downgrade and malformed action URLs. Preserve the separate unverified form-delivery gate; the static check never submits a form or proves a handler exists.
+
+### White-label delivery (Sprint 2)
+SS-062 introduces session-scoped branding and printable report identity. SS-063 adds authenticated deployment-wide settings; SS-064 requires a license and integration review for each engine. Customer-facing workflows must use one cohesive identity while retaining legally required notices.

@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+const source=html.split('<script>')[1].split("  document.getElementById('capture-live')")[0];
+const elements=new Map();
+const document={getElementById(id){if(!elements.has(id))elements.set(id,{addEventListener(){}});return elements.get(id);}};
+const context=vm.createContext({document});
+vm.runInContext(source,context);
+assert.equal(vm.runInContext("applyBrand('Agency Audit','Example Agency','#123456')",context),true);
+assert.equal(document.title,'Example Agency — Agency Audit');
+assert.equal(document.getElementById('brand-product').textContent,'Agency Audit');
+assert.equal(vm.runInContext("applyBrand('Bad','Agency','red;display:none')",context),false);
+assert.equal(vm.runInContext("activeBrand.accent",context),'#123456');
+assert.ok(html.includes('esc(activeBrand.company)'));
+assert.ok(html.includes('esc(activeBrand.name)'));
+console.log('Branding checks passed');

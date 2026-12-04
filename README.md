@@ -250,3 +250,6 @@ SITESCOUT_BROWSER_URL=http://127.0.0.1:8087 npm run test:browser
 ```
 
 A dedicated [Real browser QA](.github/workflows/browser-qa.yml) GitHub Actions workflow also starts SiteScout on a GitHub runner, installs isolated Chromium, and tests that same user-visible flow. Existing Python/Node/Docker CI tests remain independent. Browser installation and CI runner resources must be available. This only verifies the SiteScout UI with synthetic results, and does not fetch prospect websites or submit inquiries.
+
+### White-label preview
+Open Workspace branding to change the product and company names and printable report accent for the current browser session. Printable reports inherit the chosen identity. Reload restores defaults. This is a foundation, not deployment-wide branding: persistent administrator settings, logos, complete theme coverage and third-party licensing reviews remain planned. Required third-party notices must be retained.

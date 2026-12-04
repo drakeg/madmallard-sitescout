@@ -9,7 +9,7 @@ from app.server import Handler, DASHBOARD
 class DashboardTests(unittest.TestCase):
     def test_dashboard_exists_and_has_accessible_status(self):
         html = DASHBOARD.read_text()
-        self.assertIn("<h1>SiteScout</h1>", html)
+        self.assertIn('<h1 id="brand-product">SiteScout</h1>', html)
         self.assertIn('role="status"', html)
         self.assertIn("/api/health", html)
 
