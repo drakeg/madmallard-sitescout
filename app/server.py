@@ -2,6 +2,7 @@
 import json
 import os
 from app.capture import capture
+from app.branding import respond_brand
 from app.capture_guard import capture_access
 from app.analyze import analyze
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -31,6 +32,8 @@ def validate_capture_payload(payload):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
+        if urlsplit(self.path).path == "/api/branding":
+            return respond_brand(self, "POST")
         if dispatch_jobs(self, "POST"):
             return
         if urlsplit(self.path).path == "/api/analyze":
@@ -65,6 +68,8 @@ class Handler(BaseHTTPRequestHandler):
             send_json(self, 404, {"error": "Not found"})
 
     def do_GET(self):
+        if urlsplit(self.path).path == "/api/branding":
+            return respond_brand(self, "GET")
         if dispatch_jobs(self, "GET"):
             return
         path = urlsplit(self.path).path

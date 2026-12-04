@@ -45,6 +45,7 @@
       <label for="brand-color-input">Report accent color</label>
       <input id="brand-color-input" type="color" value="#173a51">
       <button type="submit">Apply branding</button>
+      <button type="button" id="brand-save" class="secondary">Save deployment branding (Docker admin)</button>
       <button type="button" class="secondary" id="brand-reset">Reset branding</button>
     </form>
     <p id="brand-status" role="status">Default branding active.</p>
@@ -180,6 +181,32 @@
     document.getElementById('brand-color-input').value=defaultBrand.accent;
     applyBrand(defaultBrand.name,defaultBrand.company,defaultBrand.accent);
   });
+  async function loadDeploymentBrand(){
+    try{
+      const response=await fetch('/api/branding',{cache:'no-store'});
+      if(!response.ok)return;
+      const brand=await response.json();
+      if(applyBrand(brand.name,brand.company,brand.accent)){
+        document.getElementById('brand-name-input').value=brand.name;
+        document.getElementById('brand-company-input').value=brand.company;
+        document.getElementById('brand-color-input').value=brand.accent;
+        document.getElementById('brand-status').textContent='Deployment branding loaded.';
+      }
+    }catch(error){/* Static preview retains default branding. */}
+  }
+  document.getElementById('brand-save').addEventListener('click',async()=>{
+    const status=document.getElementById('brand-status');
+    const token=prompt('Branding administrator token (not stored):');
+    if(!token)return;
+    try{
+      const brand={name:document.getElementById('brand-name-input').value,company:document.getElementById('brand-company-input').value,accent:document.getElementById('brand-color-input').value};
+      const response=await fetch('/api/branding',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(brand)});
+      if(!response.ok){status.textContent='Save rejected or unavailable. Docker administrator access required.';return}
+      await loadDeploymentBrand();
+      status.textContent='Deployment branding saved.';
+    }catch(error){status.textContent='Branding save unavailable.'}
+  });
+  if(typeof fetch==='function')loadDeploymentBrand();
   document.getElementById('capture-live').addEventListener('click',async()=>{
     const results=document.getElementById('results');
     const url=document.getElementById('url').value;
