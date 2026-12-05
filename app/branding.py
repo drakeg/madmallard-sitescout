@@ -1,4 +1,6 @@
 """Deployment-wide branding; public reads, explicitly authorized writes."""
+import base64
+import binascii
 import json
 import os
 import re
@@ -7,10 +9,10 @@ from pathlib import Path
 from app.operator_auth import authenticate_operator
 from app.http_api import send_json
 
-DEFAULT = {"name": "SiteScout", "company": "Mad Mallard Solutions", "accent": "#173a51"}
+DEFAULT = {"name": "SiteScout", "company": "Mad Mallard Solutions", "accent": "#173a51", "logo": ""}
 
 def validate_brand(value):
-    if not isinstance(value, dict) or set(value) != set(DEFAULT):
+    if not isinstance(value, dict) or set(value) not in (set(DEFAULT), set(DEFAULT) - {"logo"}):
         raise ValueError("Invalid branding fields")
     result = {}
     for key in ("name", "company"):
@@ -22,6 +24,23 @@ def validate_brand(value):
     if not isinstance(accent, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
         raise ValueError("Invalid accent")
     result["accent"] = accent
+    logo = value.get("logo", "")
+    if not isinstance(logo, str) or len(logo) > 90000:
+        raise ValueError("Invalid logo size")
+    if logo:
+        prefix = "data:image/png;base64,"
+        if not logo.startswith(prefix):
+            raise ValueError("PNG logo required")
+        try:
+            raw = base64.b64decode(logo[len(prefix):], validate=True)
+        except (ValueError, binascii.Error) as exc:
+            raise ValueError("Invalid logo encoding") from exc
+        if len(raw) > 65536 or len(raw) < 33 or raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR":
+            raise ValueError("Invalid PNG header")
+        width, height = int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")
+        if not (1 <= width <= 1024 and 1 <= height <= 1024):
+            raise ValueError("Logo dimensions exceed limit")
+    result["logo"] = logo
     return result
 
 def read_brand(path):
@@ -61,7 +80,7 @@ def respond_brand(handler, method):
         if method == "GET":
             return send_json(handler, 200, read_brand(path))
         size = int(handler.headers.get("Content-Length", "0"))
-        if not 0 < size <= 4096:
+        if not 0 < size <= 96000:
             return send_json(handler, 413, {"error": "Invalid request size"})
         return send_json(handler, 200, write_brand(path, json.loads(handler.rfile.read(size))))
     except (ValueError, UnicodeError):

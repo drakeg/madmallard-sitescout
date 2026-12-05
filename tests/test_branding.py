@@ -28,3 +28,11 @@ class BrandingTests(unittest.TestCase):
     def test_anonymous_denied(self, auth, send):
         respond_brand(Mock(), "POST")
         self.assertEqual(send.call_args.args[1], 401)
+
+    def test_legacy_brand_and_unsafe_logo(self):
+        from app.branding import validate_brand
+        legacy = {key: value for key, value in DEFAULT.items() if key != "logo"}
+        self.assertEqual(validate_brand(legacy), DEFAULT)
+        for logo in ("https://example.org/logo.png", "data:image/svg+xml;base64,AAAA", "data:image/png;base64,AAAA"):
+            with self.assertRaises(ValueError):
+                validate_brand(dict(DEFAULT, logo=logo))

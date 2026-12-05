@@ -194,3 +194,5 @@ SS-063 increment: Docker persistent brand profile with explicit administrator al
 SS-064: enforce preliminary white-label review metadata for all six builder candidates in existing CI. SS-062 and the persistent-name/accent portion of SS-063 merged in #65/#66 with passing checks. Remaining branding work includes logos, favicon and full theme coverage.
 
 SS-065: shared dashboard accent tokens and contrast-aware button text and report headings. SS-066 retains logo/favicon and remaining export identity.
+
+SS-065 merged (#69). SS-066 adds bounded PNG logo profiles and header/favicon/printable report rendering; other exports and full branding remain pending.

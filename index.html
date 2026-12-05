@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Mad Mallard SiteScout — website discovery, analysis, and redesign workspace.">
   <title>Mad Mallard SiteScout</title>
+  <link id="brand-favicon" rel="icon" href="data:,">
   <style>
     :root{--brand-accent:#67d7b8;--brand-ink:#09212b;--brand-link:#84e5d1;color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#101c2a;color:#edf4fa}
     *{box-sizing:border-box}body{margin:0}header{padding:3rem max(1.5rem,calc((100vw - 1080px)/2));background:linear-gradient(120deg,#19384a,#122235)}
@@ -30,6 +31,7 @@
 <body>
 <header>
   <div class="eyebrow" id="brand-company">Mad Mallard Solutions · Development workspace</div>
+  <img id="brand-logo" alt="" hidden style="max-width:180px;max-height:90px;object-fit:contain">
   <h1 id="brand-product">SiteScout</h1>
   <p>Discover website opportunities, understand existing sites, and build better replacements. The platform is under active development.</p>
 </header>
@@ -44,6 +46,9 @@
       <input id="brand-company-input" maxlength="80" required value="Mad Mallard Solutions">
       <label for="brand-color-input">Workspace and report accent color</label>
       <input id="brand-color-input" type="color" value="#173a51">
+      <label for="brand-logo-input">PNG logo (up to 64 KiB, 1024 × 1024)</label>
+      <input id="brand-logo-input" type="file" accept="image/png">
+      <button type="button" id="brand-logo-clear" class="secondary">Remove logo</button>
       <button type="submit">Apply branding</button>
       <button type="button" id="brand-save" class="secondary">Save deployment branding (Docker admin)</button>
       <button type="button" class="secondary" id="brand-reset">Reset branding</button>
@@ -157,7 +162,7 @@
   <footer><p>Service health: <span id="health" role="status">Checking…</span> · <a href="/api/health">API health JSON</a> · <a href="https://github.com/drakeg/madmallard-sitescout">Source repository</a></p></footer>
 </main>
 <script>
-  const defaultBrand=Object.freeze({name:'SiteScout',company:'Mad Mallard Solutions',accent:'#173a51'});
+  const defaultBrand=Object.freeze({name:'SiteScout',company:'Mad Mallard Solutions',accent:'#173a51',logo:''});
   let activeBrand={...defaultBrand};
   function brandLuminance(hex){
     const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
@@ -165,10 +170,20 @@
   }
   function readableBrandInk(hex){return brandLuminance(hex)>0.179?'#000000':'#ffffff'}
   function reportBrandAccent(hex){return brandLuminance(hex)<=0.183?hex:'#173a51'}
-  function applyBrand(name,company,accent){
+  function validBrandLogo(logo){
+    return typeof logo==='string' && (logo==='' || (logo.length<=90000 && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(logo)));
+  }
+  let pendingLogo='';
+  function applyBrand(name,company,accent,logo=''){
     name=String(name).trim(); company=String(company).trim();
     if(!name||!company||name.length>80||company.length>80||!/^#[0-9a-fA-F]{6}$/.test(accent))return false;
-    activeBrand={name,company,accent};
+    if(!validBrandLogo(logo))return false;
+    activeBrand={name,company,accent,logo};
+    const image=document.getElementById('brand-logo');
+    image.hidden=!logo;
+    image.src=logo||'data:,';
+    document.getElementById('brand-favicon').href=logo||'data:,';
+    pendingLogo=logo;
     const style=document.documentElement?.style;
     if(style){
       style.setProperty('--brand-accent',accent);
@@ -183,9 +198,29 @@
   }
   document.getElementById('branding-form').addEventListener('submit',event=>{
     event.preventDefault();
-    if(!applyBrand(document.getElementById('brand-name-input').value,document.getElementById('brand-company-input').value,document.getElementById('brand-color-input').value)){
+    if(!applyBrand(document.getElementById('brand-name-input').value,document.getElementById('brand-company-input').value,document.getElementById('brand-color-input').value,pendingLogo)){
       document.getElementById('brand-status').textContent='Enter valid names and a six-digit hex color.';
     }
+  });
+  document.getElementById('brand-logo-input').addEventListener('change',async event=>{
+    const file=event.target.files[0];
+    if(!file)return;
+    const status=document.getElementById('brand-status');
+    if(file.type!=='image/png'||file.size>65536){status.textContent='Choose a PNG up to 64 KiB.';return}
+    try{
+      const bitmap=await createImageBitmap(file);
+      const valid=bitmap.width<=1024&&bitmap.height<=1024;
+      bitmap.close();
+      if(!valid)throw new Error('Dimensions');
+      const reader=new FileReader();
+      reader.onload=()=>{if(validBrandLogo(reader.result)){pendingLogo=reader.result;status.textContent='Logo ready. Apply or save branding.'}};
+      reader.readAsDataURL(file);
+    }catch(error){status.textContent='Invalid PNG or dimensions.'}
+  });
+  document.getElementById('brand-logo-clear').addEventListener('click',()=>{
+    pendingLogo='';
+    document.getElementById('brand-logo-input').value='';
+    document.getElementById('brand-status').textContent='Logo removal ready. Apply or save branding.';
   });
   document.getElementById('brand-reset').addEventListener('click',()=>{
     document.getElementById('brand-name-input').value=defaultBrand.name;
@@ -198,7 +233,7 @@
       const response=await fetch('/api/branding',{cache:'no-store'});
       if(!response.ok)return;
       const brand=await response.json();
-      if(applyBrand(brand.name,brand.company,brand.accent)){
+      if(applyBrand(brand.name,brand.company,brand.accent,brand.logo||'')){
         document.getElementById('brand-name-input').value=brand.name;
         document.getElementById('brand-company-input').value=brand.company;
         document.getElementById('brand-color-input').value=brand.accent;
@@ -211,7 +246,7 @@
     const token=prompt('Branding administrator token (not stored):');
     if(!token)return;
     try{
-      const brand={name:document.getElementById('brand-name-input').value,company:document.getElementById('brand-company-input').value,accent:document.getElementById('brand-color-input').value};
+      const brand={name:document.getElementById('brand-name-input').value,company:document.getElementById('brand-company-input').value,accent:document.getElementById('brand-color-input').value,logo:pendingLogo};
       const response=await fetch('/api/branding',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(brand)});
       if(!response.ok){status.textContent='Save rejected or unavailable. Docker administrator access required.';return}
       await loadDeploymentBrand();
@@ -663,7 +698,7 @@
       'h1,h2{color:'+reportBrandAccent(activeBrand.accent)+'}h2{border-bottom:1px solid #bacbd5;padding-bottom:.4rem}'+
       'dt{font-weight:700}dd{margin:0 0 .7rem}li{break-inside:avoid;margin-bottom:1.2rem}'+
       '.notice{padding:1rem;border:1px solid #8e9da6;background:#f3f7fa}'+
-      '@media print{body{margin:0;padding:0}.notice{background:#fff}h2{break-after:avoid}}</style></head><body>'+
+      '@media print{body{margin:0;padding:0}.notice{background:#fff}h2{break-after:avoid}}</style></head><body>'+(activeBrand.logo?'<img alt="" style="max-width:180px;max-height:90px" src="'+esc(activeBrand.logo)+'">':'')+
       '<h1>Website review: '+hostname+'</h1>'+
       '<p class="notice"><strong>Scope:</strong> Authorized captured or saved HTML only. Findings are static observations needing manual review. '+
       'Live navigation, accessibility compliance, submissions, inbox delivery and CRM integrations were not tested. '+
