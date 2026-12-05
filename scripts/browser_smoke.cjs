@@ -67,6 +67,12 @@ async function main() {
     });
     const response = await page.goto(origin, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200);
+    for (const width of [390,768,1024,1440]) {
+      await page.setViewportSize({width,height:900});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Horizontal overflow at '+width);
+    }
+    assert.equal(await page.locator('header').getByText('Mad Mallard Solutions').count(),0);
+    assert.match(await page.locator('footer').innerText(),/Developed by Mad Mallard Solutions/);
     assert.equal(await page.locator('#how-it-works').innerText(), 'What SiteScout actually does');
     assert.match(await page.locator('main').innerText(), /Not tested:/);
     await page.locator('#website-url').fill('https://sample.example/');

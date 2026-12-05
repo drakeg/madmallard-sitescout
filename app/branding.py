@@ -9,7 +9,7 @@ from pathlib import Path
 from app.operator_auth import authenticate_operator
 from app.http_api import send_json
 
-DEFAULT = {"name": "SiteScout", "company": "Mad Mallard Solutions", "accent": "#173a51", "logo": ""}
+DEFAULT = {"name": "SiteScout", "company": "SiteScout", "accent": "#315b47", "logo": ""}
 
 def validate_brand(value):
     if not isinstance(value, dict) or set(value) not in (set(DEFAULT), set(DEFAULT) - {"logo"}):
