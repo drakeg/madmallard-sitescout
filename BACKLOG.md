@@ -118,4 +118,7 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 
 | SS-062 | P0 | 2 | White-label foundation | Session-scoped branding GUI, validated names and accent, branded printable reports; tests | DONE (merged #65) |
 | SS-063 | P0 | 2 | Deployment-wide branding | Authenticated persistent settings, logos, theme tokens and consistent export identity | IN PROGRESS (persistent names and accent merged #66; logos and full theme pending) |
-| SS-064 | P0 | 2 | Integration white-label gate | Verify licenses, notices, API/headless integration and redistribution rights before adopting each engine | IN REVIEW |
+| SS-064 | P0 | 2 | Integration white-label gate | Verify licenses, notices, API/headless integration and redistribution rights before adopting each engine | DONE (merged #67; candidates not approved) |
+
+| SS-065 | P0 | 2 | Brand theme tokens | Apply validated accent to dashboard and readable report headings | IN REVIEW |
+| SS-066 | P0 | 2 | Brand assets | Safe logo and favicon upload and branded exports | TODO |

@@ -192,3 +192,5 @@ SS-062 introduces session-scoped branding and printable report identity. SS-063 
 SS-063 increment: Docker persistent brand profile with explicit administrator allowlist, atomic storage, public read and authenticated write. Logos and full theme coverage remain outstanding.
 
 SS-064: enforce preliminary white-label review metadata for all six builder candidates in existing CI. SS-062 and the persistent-name/accent portion of SS-063 merged in #65/#66 with passing checks. Remaining branding work includes logos, favicon and full theme coverage.
+
+SS-065: shared dashboard accent tokens and contrast-aware button text and report headings. SS-066 retains logo/favicon and remaining export identity.
