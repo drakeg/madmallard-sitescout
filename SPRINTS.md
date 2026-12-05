@@ -188,3 +188,5 @@ Add an offline POST form action origin check to the three fictional SMB briefs. 
 
 ### White-label delivery (Sprint 2)
 SS-062 introduces session-scoped branding and printable report identity. SS-063 adds authenticated deployment-wide settings; SS-064 requires a license and integration review for each engine. Customer-facing workflows must use one cohesive identity while retaining legally required notices.
+
+SS-063 increment: Docker persistent brand profile with explicit administrator allowlist, atomic storage, public read and authenticated write. Logos and full theme coverage remain outstanding.

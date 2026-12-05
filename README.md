@@ -253,3 +253,5 @@ A dedicated [Real browser QA](.github/workflows/browser-qa.yml) GitHub Actions w
 
 ### White-label preview
 Open Workspace branding to change the product and company names and printable report accent for the current browser session. Printable reports inherit the chosen identity. Reload restores defaults. This is a foundation, not deployment-wide branding: persistent administrator settings, logos, complete theme coverage and third-party licensing reviews remain planned. Required third-party notices must be retained.
+
+Docker deployment branding: configure existing operator token digests and set SITESCOUT_BRANDING_ADMINS to a comma-separated list of authorized operator names. Use Workspace branding → Save deployment branding with an administrator token over localhost or HTTPS. The public brand profile is stored atomically in the existing /data volume and loaded on page open. Vercel remains a session-only preview. Never put secrets in branding fields.
