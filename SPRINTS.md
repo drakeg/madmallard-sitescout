@@ -196,3 +196,5 @@ SS-064: enforce preliminary white-label review metadata for all six builder cand
 SS-065: shared dashboard accent tokens and contrast-aware button text and report headings. SS-066 retains logo/favicon and remaining export identity.
 
 SS-065 merged (#69). SS-066 adds bounded PNG logo profiles and header/favicon/printable report rendering; other exports and full branding remain pending.
+
+SS-067: Creative Studio/Taste workspace redesign; retain existing HTML and APIs, move developer credit to footer, add responsive browser assertions.

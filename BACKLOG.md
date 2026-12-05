@@ -122,3 +122,5 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 
 | SS-065 | P0 | 2 | Brand theme tokens | Apply validated accent to dashboard and readable report headings | DONE (#69) |
 | SS-066 | P0 | 2 | Brand assets | Safe logo and favicon upload and branded exports | IN REVIEW |
+
+| SS-067 | P0 | 2 | Workspace visual redesign | Responsive navigation, inspection-first layout, neutral product identity, footer attribution | IN REVIEW |

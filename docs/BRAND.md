@@ -1,0 +1,2 @@
+# SiteScout identity
+Creative Studio / Taste direction: restrained editorial inspection workspace, warm paper #f3f3ec, forest #315b47, ink #202d26, amber focus #b76c28. System sans for controls and Georgia for display; no external font or UI dependency. Existing HTML/JS retained to preserve portability. Product identity is configurable; developer credit belongs in the footer only. The primary action is authorized website inspection; advanced tools and settings are secondary. No fabricated metrics or testimonials. Responsive checks are included in Chromium QA.

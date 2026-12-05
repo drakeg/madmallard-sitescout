@@ -118,3 +118,5 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 - Enforced white-label integration screening metadata and rejection of unverified candidate approvals.
 - Apply customer accent to workspace controls and printable reports with contrast-aware text and safe fallback colors.
 - Added configurable PNG logo, favicon and printable report branding with backward-compatible persistent profiles.
+
+- Redesigned the inspection workspace with neutral SiteScout branding and footer-only developer credit.

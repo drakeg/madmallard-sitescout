@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Mad Mallard SiteScout — website discovery, analysis, and redesign workspace.">
-  <title>Mad Mallard SiteScout</title>
+  <meta name="description" content="SiteScout — website discovery, analysis, and redesign workspace.">
+  <title>SiteScout</title>
   <link id="brand-favicon" rel="icon" href="data:,">
   <style>
     :root{--brand-accent:#67d7b8;--brand-ink:#09212b;--brand-link:#84e5d1;color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#101c2a;color:#edf4fa}
@@ -26,35 +26,51 @@
     .report-card small{color:#b8c8d6}.report-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
     details{margin:1rem 0}details summary{cursor:pointer;font-weight:700}
     footer{border-top:1px solid #375064;padding-top:1.5rem;margin-top:2rem;color:#b8c8d6}
+
+    :root{color-scheme:light;--brand-accent:#315b47;--brand-ink:#fff;--brand-link:#315b47;background:#f3f3ec;color:#202d26;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0} .workspace-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem max(1.5rem,calc((100vw - 1120px)/2));background:#fff;border-bottom:1px solid #d8ded5;flex-wrap:wrap}
+    .workspace-nav div{display:flex;gap:1.4rem;flex-wrap:wrap}.workspace-nav a{text-decoration:none;color:#33483b;font-weight:600;font-size:.9rem}.workspace-nav .wordmark{font-size:1.15rem;font-weight:800;letter-spacing:-.04em}.mark{display:inline-grid;place-items:center;background:#315b47;color:white;width:30px;height:30px;border-radius:8px;margin-right:.3rem;font-size:1.3rem}
+    header{background:#e5ebdf;border-bottom:1px solid #d1dacd;padding:2.8rem max(1.5rem,calc((100vw - 1120px)/2)) 2.5rem}.eyebrow,.section-kicker,.workspace-kicker{color:#526b58;font-size:.72rem;letter-spacing:.12em;font-weight:750;text-transform:uppercase}
+    h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.055em;margin:.35rem 0}header p{font-size:1.1rem;margin:.4rem 0;color:#405448}
+    main{max-width:1170px;padding:1.6rem 1.5rem 3rem}.workspace-kicker{margin-bottom:1rem}.workspace-kicker span{color:#9da99d}
+    main>section,main>details{background:#fff;border:1px solid #d8ded5;border-radius:12px;padding:clamp(1rem,3vw,2rem);margin:0 0 1.2rem;box-shadow:0 2px 4px #25372a08;min-width:0}
+    h2{font-size:1.55rem;letter-spacing:-.035em;margin:.35rem 0 .65rem}h3{font-size:1.03rem;margin-top:1.7rem}p,.report-card small{color:#526158}p{max-width:85ch}a{color:#315b47}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b76c28;outline-offset:3px}
+    label{font-size:.88rem;color:#283b30}input,textarea,select{background:#fafbf8;color:#202d26;border:1px solid #b6c3b6;min-width:0}input[type=checkbox]{accent-color:#315b47}input[type=color]{max-width:110px;height:44px}textarea{min-height:110px}
+    button{background:var(--brand-accent);color:var(--brand-ink);padding:.75rem 1rem;border-radius:7px;font-size:.88rem;min-height:44px}button:hover{filter:brightness(.92)}button:disabled{opacity:.48;cursor:not-allowed}.secondary{background:#edf1eb;color:#31483a;border:1px solid #d2dcd1}.secondary:hover{background:#dce6db;color:#263b2d}
+    pre{background:#f1f4ef;color:#34463a;border:1px solid #dce4da;font-size:.83rem;max-width:100%}.hint{font-size:.83rem;color:#58685c}.demo-link{display:inline-block;margin:.75rem;font-size:.88rem;font-weight:650}
+    .explainer{background:#f8faf6;border-color:#d8ded5}.report-overview{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.25rem}.report-overview h3{margin:.4rem 0}.report-overview p{font-size:.9rem}
+    article,.finding,.metrics div,.report-card{background:#f5f7f2;border-color:#d5dfd3;color:#25362b}.finding,.report-card{border-left-color:#315b47}.status{background:#e1eadf;color:#33483b}.report-card.medium{border-left-color:#b76c28}.report-card.high{border-left-color:#ad4141}
+    footer{border-color:#d0d9ce;color:#526158;font-size:.85rem}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:white;padding:1rem;z-index:5}
+    @media(max-width:600px){.workspace-nav{padding:1rem}.workspace-nav div{gap:.8rem}header{padding:1.8rem 1rem}main{padding:1rem}.demo-link{margin:.8rem 0}button{max-width:100%;white-space:normal}input,textarea,select{max-width:100%}}
   </style>
 </head>
 <body>
-<header>
-  <div class="eyebrow" id="brand-company">Mad Mallard Solutions · Development workspace</div>
+<a class="skip" href="#url-analyzer-title">Skip to analysis</a>
+<nav class="workspace-nav" aria-label="Workspace navigation"><a class="wordmark" href="#top"><span aria-hidden="true" class="mark">⌖</span> <span id="nav-brand-name">SiteScout</span></a><div><a href="#url-analyzer-title">Inspect</a><a href="#site-report-title">Reports</a><a href="#advanced-html-analysis" onclick="document.getElementById('advanced-html-analysis').open=true">Tools</a><a href="#branding-settings" onclick="document.getElementById('branding-settings').open=true">Settings</a></div></nav>
+<header id="top">
+  <div class="eyebrow" id="brand-company">Website intelligence workspace</div>
   <img id="brand-logo" alt="" hidden style="max-width:180px;max-height:90px;object-fit:contain">
   <h1 id="brand-product">SiteScout</h1>
-  <p>Discover website opportunities, understand existing sites, and build better replacements. The platform is under active development.</p>
+  <p>Inspect websites. Find evidence. Turn findings into a practical improvement plan.</p>
 </header>
 <main>
-  <details id="branding-settings">
-    <summary>Workspace branding</summary>
-    <p>Preview branding for this session, or save deployment-wide settings as an authorized Docker administrator.</p>
-    <form id="branding-form">
-      <label for="brand-name-input">Product name</label>
-      <input id="brand-name-input" maxlength="80" required value="SiteScout">
-      <label for="brand-company-input">Company name</label>
-      <input id="brand-company-input" maxlength="80" required value="Mad Mallard Solutions">
-      <label for="brand-color-input">Workspace and report accent color</label>
-      <input id="brand-color-input" type="color" value="#173a51">
-      <label for="brand-logo-input">PNG logo (up to 64 KiB, 1024 × 1024)</label>
-      <input id="brand-logo-input" type="file" accept="image/png">
-      <button type="button" id="brand-logo-clear" class="secondary">Remove logo</button>
-      <button type="submit">Apply branding</button>
-      <button type="button" id="brand-save" class="secondary">Save deployment branding (Docker admin)</button>
-      <button type="button" class="secondary" id="brand-reset">Reset branding</button>
+  <div class="workspace-kicker">WORKSPACE <span> / </span> WEBSITE REVIEW</div>
+  <section aria-labelledby="url-analyzer-title">
+    <div class="section-kicker">01 / INSPECT</div><h2 id="url-analyzer-title">Analyze a website URL</h2>
+    <p>Enter an authorized public HTTPS page URL. SiteScout securely retrieves the requested page and up to two same-host linked pages on an enabled, trusted Docker host. You do not need to paste HTML.</p>
+    <form id="url-analysis-form">
+      <label for="website-url">Website URL</label>
+      <input id="website-url" type="url" required maxlength="2048" placeholder="https://example.com/" autocomplete="url">
+      <label for="url-authorized">
+        <input id="url-authorized" type="checkbox" required style="width:auto">
+        I have permission to inspect this publicly accessible page.
+      </label>
+      <button type="submit" id="analyze-website-url">Analyze website URL</button> <a class="demo-link" href="#site-report-title">Try a saved-page demo ↗</a>
     </form>
-    <p id="brand-status" role="status">Default branding active.</p>
-  </details>
+    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Other installations require a private token; use localhost or an HTTPS reverse proxy before entering credentials.</p>
+    <pre id="url-analysis-results" role="status" aria-live="polite">Enter an authorized public HTTPS URL to start.</pre>
+    <p><a href="#site-report-title">View site report and downloads</a> once analysis succeeds.</p>
+  </section>
   <section class="explainer" aria-labelledby="how-it-works">
     <h2 id="how-it-works">What SiteScout actually does</h2>
     <p>SiteScout is an <strong>early-stage website inspection and improvement planner</strong>, not a full website audit or a redesign generator yet. It captures the source HTML of up to three authorized HTTPS pages, examines what's declared in that HTML, and helps you decide what deserves manual testing or improvement.</p>
@@ -65,22 +81,6 @@
       <div><h3>4. Export findings</h3><p>Download a printable customer review, an action-plan CSV, and form testing checklist. Human testing and sign-off are still required.</p></div>
     </div>
     <p><strong>Not tested:</strong> rendered layout, mobile usability, Lighthouse performance, WCAG conformance, SEO rankings, broken links, JavaScript, customer journey completion, form delivery, payments, bookings, or CRM integrations. Uncaptured pages are <strong>unknown</strong>, not broken. Findings are review suggestions, not certifications.</p>
-  </section>
-  <section aria-labelledby="url-analyzer-title">
-    <h2 id="url-analyzer-title">Analyze a website URL</h2>
-    <p>Enter an authorized public HTTPS page URL. SiteScout securely retrieves the requested page and up to two same-host linked pages on an enabled, trusted Docker host. You do not need to paste HTML.</p>
-    <form id="url-analysis-form">
-      <label for="website-url">Website URL</label>
-      <input id="website-url" type="url" required maxlength="2048" placeholder="https://example.com/" autocomplete="url">
-      <label for="url-authorized">
-        <input id="url-authorized" type="checkbox" required style="width:auto">
-        I have permission to inspect this publicly accessible page.
-      </label>
-      <button type="submit" id="analyze-website-url">Analyze website URL</button>
-    </form>
-    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Other installations require a private token; use localhost or an HTTPS reverse proxy before entering credentials.</p>
-    <pre id="url-analysis-results" role="status" aria-live="polite">Enter an authorized public HTTPS URL to start.</pre>
-    <p><a href="#site-report-title">View site report and downloads</a> once analysis succeeds.</p>
   </section>
   <details id="advanced-html-analysis">
     <summary>Advanced: analyze manually saved HTML</summary>
@@ -113,7 +113,7 @@
   </section>
   </details>
   <section aria-labelledby="site-report-title">
-    <h2 id="site-report-title">Multi-page saved website report</h2>
+    <div class="section-kicker">02 / REVIEW & EXPORT</div><h2 id="site-report-title">Multi-page saved website report</h2>
     <p>Combine up to 20 authorized, saved HTML pages into a navigation and form inventory. This never crawls, visits or submits to a website.</p>
     <form id="site-report-form">
       <label for="site-report-file">Import saved pages manifest (.json)</label>
@@ -159,10 +159,29 @@
     <button type="button" class="secondary" id="review-site-remediation">Review remediation progress</button>
     <pre id="site-remediation-review-results" role="status" aria-live="polite">No remediation action plan reviewed yet.</pre>
   </section>
-  <footer><p>Service health: <span id="health" role="status">Checking…</span> · <a href="/api/health">API health JSON</a> · <a href="https://github.com/drakeg/madmallard-sitescout">Source repository</a></p></footer>
+  <details id="branding-settings">
+    <summary>Workspace branding</summary>
+    <p>Preview branding for this session, or save deployment-wide settings as an authorized Docker administrator.</p>
+    <form id="branding-form">
+      <label for="brand-name-input">Product name</label>
+      <input id="brand-name-input" maxlength="80" required value="SiteScout">
+      <label for="brand-company-input">Company name</label>
+      <input id="brand-company-input" maxlength="80" required value="SiteScout">
+      <label for="brand-color-input">Workspace and report accent color</label>
+      <input id="brand-color-input" type="color" value="#315b47">
+      <label for="brand-logo-input">PNG logo (up to 64 KiB, 1024 × 1024)</label>
+      <input id="brand-logo-input" type="file" accept="image/png">
+      <button type="button" id="brand-logo-clear" class="secondary">Remove logo</button>
+      <button type="submit">Apply branding</button>
+      <button type="button" id="brand-save" class="secondary">Save deployment branding (Docker admin)</button>
+      <button type="button" class="secondary" id="brand-reset">Reset branding</button>
+    </form>
+    <p id="brand-status" role="status">Default branding active.</p>
+  </details>
+  <footer><p>Developed by Mad Mallard Solutions.</p><p>Service health: <span id="health" role="status">Checking…</span> · <a href="/api/health">API health JSON</a> · <a href="https://github.com/drakeg/madmallard-sitescout">Source repository</a></p></footer>
 </main>
 <script>
-  const defaultBrand=Object.freeze({name:'SiteScout',company:'Mad Mallard Solutions',accent:'#173a51',logo:''});
+  const defaultBrand=Object.freeze({name:'SiteScout',company:'SiteScout',accent:'#315b47',logo:''});
   let activeBrand={...defaultBrand};
   function brandLuminance(hex){
     const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
@@ -188,11 +207,12 @@
     if(style){
       style.setProperty('--brand-accent',accent);
       style.setProperty('--brand-ink',readableBrandInk(accent));
-      style.setProperty('--brand-link',brandLuminance(accent)>=0.45?accent:'#84e5d1');
+      style.setProperty('--brand-link',brandLuminance(accent)<=0.183?accent:'#315b47');
     }
-    document.title=company+' — '+name;
+    document.title=company===name?name:company+' — '+name;
     document.getElementById('brand-product').textContent=name;
-    document.getElementById('brand-company').textContent=company+' · Development workspace';
+    document.getElementById('nav-brand-name').textContent=name;
+    document.getElementById('brand-company').textContent=company===name?'Website intelligence workspace':company+' · Website intelligence';
     document.getElementById('brand-status').textContent='Branding applied for this session.';
     return true;
   }
@@ -233,9 +253,9 @@
       const response=await fetch('/api/branding',{cache:'no-store'});
       if(!response.ok)return;
       const brand=await response.json();
-      if(applyBrand(brand.name,brand.company,brand.accent,brand.logo||'')){
+      if(applyBrand(brand.name,brand.company==='Mad Mallard Solutions'?brand.name:brand.company,brand.accent,brand.logo||'')){
         document.getElementById('brand-name-input').value=brand.name;
-        document.getElementById('brand-company-input').value=brand.company;
+        document.getElementById('brand-company-input').value=activeBrand.company;
         document.getElementById('brand-color-input').value=brand.accent;
         document.getElementById('brand-status').textContent='Deployment branding loaded.';
       }
