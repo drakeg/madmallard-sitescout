@@ -44,6 +44,15 @@ def validate_registry(registry):
             raise ValueError("Mandatory external service dependencies must be explicit")
         if not isinstance(candidate.get("optional_external"), list):
             raise ValueError("Optional dependencies must be explicit")
+        gate = candidate.get("white_label")
+        required = {"pinned-source-and-dependency-licenses", "asset-and-trademark-rights", "required-notices", "customer-branding-and-export-tests", "data-flow-and-cost-review"}
+        if not isinstance(gate, dict) or gate.get("status") != "not-approved":
+            raise ValueError("Candidate cannot be approved by preliminary registry")
+        if not isinstance(gate.get("integration_boundary"), str) or not gate["integration_boundary"].strip():
+            raise ValueError("Integration boundary required")
+        reviews = gate.get("required_reviews")
+        if not isinstance(reviews, list) or not all(isinstance(item, str) for item in reviews) or set(reviews) != required:
+            raise ValueError("White-label review requirements incomplete")
         evidence = candidate.get("evidence", [])
         if not isinstance(evidence, list) or len(evidence) < 2:
             raise ValueError("Source evidence links required")

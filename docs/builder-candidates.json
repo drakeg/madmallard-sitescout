@@ -23,7 +23,18 @@
         "https://github.com/buildingopen/openpage/blob/master/LICENSE",
         "https://github.com/buildingopen/openpage/blob/master/README.md",
         "https://github.com/buildingopen/openpage/blob/master/.env.example"
-      ]
+      ],
+      "white_label": {
+        "status": "not-approved",
+        "integration_boundary": "isolated adapter or offline export; no upstream customer-facing UI approved",
+        "required_reviews": [
+          "pinned-source-and-dependency-licenses",
+          "asset-and-trademark-rights",
+          "required-notices",
+          "customer-branding-and-export-tests",
+          "data-flow-and-cost-review"
+        ]
+      }
     },
     {
       "id": "open-lovable",
@@ -48,7 +59,18 @@
         "https://github.com/firecrawl/open-lovable/blob/main/LICENSE",
         "https://github.com/firecrawl/open-lovable/blob/main/README.md",
         "https://github.com/firecrawl/open-lovable/blob/main/.env.example"
-      ]
+      ],
+      "white_label": {
+        "status": "not-approved",
+        "integration_boundary": "isolated adapter or offline export; no upstream customer-facing UI approved",
+        "required_reviews": [
+          "pinned-source-and-dependency-licenses",
+          "asset-and-trademark-rights",
+          "required-notices",
+          "customer-branding-and-export-tests",
+          "data-flow-and-cost-review"
+        ]
+      }
     },
     {
       "id": "onlook",
@@ -71,7 +93,18 @@
         "https://github.com/onlook-dev/onlook/blob/main/README.md",
         "https://github.com/onlook-dev/onlook/blob/main/ASSETS.md",
         "https://github.com/onlook-dev/onlook/blob/main/NOTICE"
-      ]
+      ],
+      "white_label": {
+        "status": "not-approved",
+        "integration_boundary": "isolated adapter or offline export; no upstream customer-facing UI approved",
+        "required_reviews": [
+          "pinned-source-and-dependency-licenses",
+          "asset-and-trademark-rights",
+          "required-notices",
+          "customer-branding-and-export-tests",
+          "data-flow-and-cost-review"
+        ]
+      }
     },
     {
       "id": "opencode",
@@ -91,7 +124,18 @@
       "evidence": [
         "https://github.com/anomalyco/opencode/blob/dev/LICENSE",
         "https://github.com/anomalyco/opencode/blob/dev/README.md"
-      ]
+      ],
+      "white_label": {
+        "status": "not-approved",
+        "integration_boundary": "isolated adapter or offline export; no upstream customer-facing UI approved",
+        "required_reviews": [
+          "pinned-source-and-dependency-licenses",
+          "asset-and-trademark-rights",
+          "required-notices",
+          "customer-branding-and-export-tests",
+          "data-flow-and-cost-review"
+        ]
+      }
     },
     {
       "id": "astro",
@@ -111,7 +155,18 @@
       "evidence": [
         "https://github.com/withastro/astro/blob/main/LICENSE",
         "https://github.com/withastro/astro/blob/main/README.md"
-      ]
+      ],
+      "white_label": {
+        "status": "not-approved",
+        "integration_boundary": "isolated adapter or offline export; no upstream customer-facing UI approved",
+        "required_reviews": [
+          "pinned-source-and-dependency-licenses",
+          "asset-and-trademark-rights",
+          "required-notices",
+          "customer-branding-and-export-tests",
+          "data-flow-and-cost-review"
+        ]
+      }
     },
     {
       "id": "ollama",
@@ -131,7 +186,18 @@
       "evidence": [
         "https://github.com/ollama/ollama/blob/main/LICENSE",
         "https://github.com/ollama/ollama/blob/main/README.md"
-      ]
+      ],
+      "white_label": {
+        "status": "not-approved",
+        "integration_boundary": "isolated adapter or offline export; no upstream customer-facing UI approved",
+        "required_reviews": [
+          "pinned-source-and-dependency-licenses",
+          "asset-and-trademark-rights",
+          "required-notices",
+          "customer-branding-and-export-tests",
+          "data-flow-and-cost-review"
+        ]
+      }
     }
   ]
 }
