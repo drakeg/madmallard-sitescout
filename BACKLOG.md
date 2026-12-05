@@ -124,3 +124,5 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 | SS-066 | P0 | 2 | Brand assets | Safe logo and favicon upload and branded exports | IN REVIEW |
 
 | SS-067 | P0 | 2 | Workspace visual redesign | Responsive navigation, inspection-first layout, neutral product identity, footer attribution | IN REVIEW |
+
+| SS-068 | P0 | 2 | Hosted URL analysis | Deploy authenticated URL endpoint and verify production inspection | IN REVIEW |

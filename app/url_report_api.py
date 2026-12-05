@@ -1,6 +1,6 @@
 """Authenticated, explicitly authorized single-page URL report for trusted Docker hosts.
 
-The public Vercel deployment has no live-fetch route. This path reuses the
+Docker and hosted deployments share the
 pinned HTTPS resolver, TLS validation, nonredirecting bounded capture, shared
 admission throttling, and deterministic offline report parser.
 """
@@ -18,7 +18,7 @@ MAX_BODY_BYTES = 4096
 def respond_url_report(handler, capture_fn=capture):
     if os.environ.get("SITESCOUT_CAPTURE_ENABLED") != "true":
         send_json(handler, 403, {
-            "error": "URL analysis is disabled. Enable authorized HTTPS capture on a trusted Docker host."
+            "error": "URL analysis is disabled. Ask your administrator to enable authorized HTTPS capture."
         })
         return
     try:
