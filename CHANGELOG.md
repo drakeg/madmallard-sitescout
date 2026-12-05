@@ -115,3 +115,4 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 - Add a source-only same-origin POST form action check to builder export benchmarks; test missing, unsafe and local-relative actions without claiming real inquiry receipt.
 - Added session-scoped white-label name and printable report accent settings.
 - Added Docker deployment-wide persistent branding with administrator-only updates.
+- Enforced white-label integration screening metadata and rejection of unverified candidate approvals.
