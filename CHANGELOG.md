@@ -117,3 +117,4 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 - Added Docker deployment-wide persistent branding with administrator-only updates.
 - Enforced white-label integration screening metadata and rejection of unverified candidate approvals.
 - Apply customer accent to workspace controls and printable reports with contrast-aware text and safe fallback colors.
+- Added configurable PNG logo, favicon and printable report branding with backward-compatible persistent profiles.

@@ -20,3 +20,7 @@ assert.equal(vm.runInContext("readableBrandInk('#ffffff')",context),'#000000');
 assert.equal(vm.runInContext("readableBrandInk('#000000')",context),'#ffffff');
 assert.equal(vm.runInContext("reportBrandAccent('#ffffff')",context),'#173a51');
 assert.equal(vm.runInContext("reportBrandAccent('#123456')",context),'#123456');
+
+assert.equal(vm.runInContext("validBrandLogo('data:image/svg+xml;base64,AAAA')",context),false);
+assert.equal(vm.runInContext("validBrandLogo('https://example.org/logo.png')",context),false);
+assert.ok(html.includes('esc(activeBrand.logo)'));
