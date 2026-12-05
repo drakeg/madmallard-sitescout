@@ -116,3 +116,4 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 - Added session-scoped white-label name and printable report accent settings.
 - Added Docker deployment-wide persistent branding with administrator-only updates.
 - Enforced white-label integration screening metadata and rejection of unverified candidate approvals.
+- Added mandatory white-label integration review records and CI validation for builder candidates.

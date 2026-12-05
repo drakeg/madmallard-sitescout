@@ -26,3 +26,5 @@ Never enable capture by default or expose the capture worker on a public interfa
 
 ## White-label integration gate
 Prefer headless/API integrations behind the unified SiteScout interface. Before adopting any engine, record its license, redistribution and commercial-use terms, required notices, branding/trademark constraints and operational cost. Never remove mandatory attribution. Customer-facing branding must be configurable without rebuilding containers; track any incomplete surfaces in the backlog.
+
+Before bundling a candidate engine, require an approved white_label_gate in docs/builder-candidates.json and review its evidence against the exact pinned revision. Passing the registry validator alone is not approval. Reopen review on revision, license, asset, service or integration changes.

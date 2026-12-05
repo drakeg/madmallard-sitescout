@@ -37,3 +37,7 @@ The registry records the observed `LICENSE` blob SHA for each upstream repositor
 
 ## SS-064 white-label admission gate
 All six candidates remain unapproved for commercial integration. The registry validator requires an explicit integration boundary and five review categories for each candidate. Before adoption, submit a separate reviewable PR with pinned source and dependency license evidence, asset/trademark rights, required notices, customer-branding and export acceptance tests, and data-flow/cost assessment. Prefer isolated adapters or offline exports. A preliminary registry entry is not permission to bundle an engine, and passing CI does not establish legal compliance. No candidate UI, model, or service is enabled by this change.
+
+## SS-064 white-label approval gate
+
+All six candidates remain blocked for production integration. The registry now requires explicit outstanding checks or an approved record with a pinned source revision, headless/embedded integration mode and evidence covering dependency licenses, asset rights, notices, branded workflow, deployment, data flows and costs. CI validates record completeness, not the truth of legal or technical evidence. Human review and actual integration tests remain mandatory. Do not bundle blocked engines or enable external services.
