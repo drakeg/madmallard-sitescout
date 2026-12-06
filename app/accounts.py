@@ -45,6 +45,8 @@ def execute(db, sql, args=()):
     return db.execute(sql, args)
 
 def migrate(db):
+    if not isinstance(db, sqlite3.Connection):
+        execute(db, "SELECT pg_advisory_xact_lock(193847120)")
     for sql in (
         "CREATE TABLE IF NOT EXISTS ss_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
         "CREATE TABLE IF NOT EXISTS ss_users (username TEXT PRIMARY KEY, password_hash TEXT NOT NULL, role TEXT NOT NULL, active INTEGER NOT NULL)",
@@ -69,6 +71,8 @@ def audit(db, actor, event):
 def username_check(name):
     if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_.@-]{3,100}", name):
         raise AccountError("Enter a username of 3–100 letters, numbers or ._@-")
+    if name.lower() == "system":
+        raise AccountError("Username is reserved")
     return name.lower()
 
 def password_hash(password):
