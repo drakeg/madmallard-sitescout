@@ -79,6 +79,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             body = DASHBOARD.read_bytes()
             content_type = "text/html; charset=utf-8"
+        elif path in ("/ready", "/api/ready"):
+            from app import accounts
+            if accounts.configured():
+                try:
+                    with accounts.database() as db:
+                        accounts.execute(db, "SELECT name FROM ss_settings WHERE name=\'setup\'").fetchone()
+                except Exception:
+                    return send_json(self, 503, {"status": "not_ready", "error": "Account database unavailable"})
+            return send_json(self, 200, {"status": "ready", "managed_accounts": accounts.configured()})
         elif path in ("/health", "/api/health"):
             body = json.dumps({"status": "ok", "service": "sitescout"}).encode()
             content_type = "application/json; charset=utf-8"
@@ -94,4 +103,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    from app import accounts
+    if accounts.configured():
+        with accounts.database() as db:
+            accounts.migrate(db)
     ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
