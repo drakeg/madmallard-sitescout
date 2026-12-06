@@ -203,3 +203,5 @@ SS-069: focused workspace cleanup; browser QA pending.
 
 ### SS-068 — hosted capture recovery
 Accept HTTP input by upgrading to HTTPS and permit bounded same-host HTTPS redirects with per-hop public DNS validation. Regression coverage added; hosted account sessions, shared quotas, audit logs and deployed real-site verification remain open. Redirected path attribution requires further work.
+
+SS-068 follow-up: hosted operator sign-in via expiring Secure/HttpOnly cookie, www alias redirect attribution and safe capture errors committed. CI, hosted deployment and end-to-end scans remain unverified; persistent accounts and distributed abuse controls remain open.
