@@ -33,6 +33,9 @@ def respond_url_report(handler, capture_fn=capture):
             send_json(handler, 403, {"error": "Explicit website inspection authorization is required"})
             return
         url = payload.get("url")
+        # Prefer TLS even when a user enters an old HTTP link.
+        if isinstance(url, str) and url.startswith("http://"):
+            url = "https://" + url[7:]
         if not isinstance(url, str) or not url.startswith("https://") or len(url) > 2048:
             raise ValueError("Enter an authorized public HTTPS URL")
         status, error = url_report_capture_access(handler.headers)
