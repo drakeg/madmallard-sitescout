@@ -32,6 +32,9 @@ def validate_capture_payload(payload):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
+        if urlsplit(self.path).path == "/api/capture_login":
+            from app.accounts_api import respond as respond_accounts
+            return respond_accounts(self)
         if urlsplit(self.path).path == "/api/branding":
             return respond_brand(self, "POST")
         if dispatch_jobs(self, "POST"):

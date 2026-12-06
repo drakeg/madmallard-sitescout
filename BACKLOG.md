@@ -130,3 +130,6 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 SS-068 follow-up (P0): hosted account login, shared rate limits, durable audit records, final URL attribution, and deployed public-site smoke tests remain pending. HTTP input upgrade and bounded same-host redirects are in review.
 
 SS-068 follow-up: single-operator hosted sign-in and safe capture diagnostics in draft PR #74. Remaining: database-backed accounts and settings, shared rate limits/audit, HTTP-only targets, broader redirect policy and hosted verification.
+
+| SS-070 | P0 | 2 | Database-backed administration | Secure initial owner, individual accounts, revocable sessions, role checks, persistent scan settings, audit and shared quota | IN REVIEW |
+| SS-071 | P0 | 2 | Administration completion | Persistent branding migration, account recovery, PostgreSQL integration and HTTPS end-to-end validation | READY |

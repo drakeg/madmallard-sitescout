@@ -18,7 +18,9 @@ MAX_BODY_BYTES = 4096
 
 
 def respond_url_report(handler, capture_fn=capture):
-    if os.environ.get("SITESCOUT_CAPTURE_ENABLED") != "true":
+    from app.accounts import configured
+    managed = configured() or os.environ.get("VERCEL") == "1"
+    if not managed and os.environ.get("SITESCOUT_CAPTURE_ENABLED") != "true":
         send_json(handler, 403, {
             "error": "URL analysis is disabled. Ask your administrator to enable authorized HTTPS capture."
         })
@@ -40,7 +42,11 @@ def respond_url_report(handler, capture_fn=capture):
             url = "https://" + url[7:]
         if not isinstance(url, str) or not url.startswith("https://") or len(url) > 2048:
             raise ValueError("Enter an authorized public HTTPS URL")
-        status, error = url_report_capture_access(handler.headers)
+        if managed:
+            from app.accounts_api import capture_admission
+            status, error = capture_admission(handler.headers)
+        else:
+            status, error = url_report_capture_access(handler.headers)
         if error:
             send_json(handler, status, {"error": error})
             return
