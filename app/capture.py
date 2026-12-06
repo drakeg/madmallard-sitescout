@@ -3,7 +3,7 @@ import http.client
 import ipaddress
 import socket
 import ssl
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 
 MAX_CAPTURE_BYTES = 512_000
 
@@ -45,6 +45,20 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
             raise
 
 def capture(url):
+    """Follow bounded HTTPS redirects, validating and pinning every hop."""
+    for hop in range(4):
+        html, redirect = _capture_once(url)
+        if redirect is None:
+            return html
+        target = urljoin(url, redirect)
+        if urlsplit(target).hostname != urlsplit(url).hostname:
+            old, new = urlsplit(url).hostname, urlsplit(target).hostname
+            if not old or not new or old.removeprefix("www.") != new.removeprefix("www."):
+                raise ValueError("Redirect to a different website; enter its final HTTPS URL")
+        url = target
+    raise ValueError("Too many website redirects")
+
+def _capture_once(url):
     parsed, ip = validate_target(url)
     connection = PinnedHTTPSConnection(parsed.hostname, ip, timeout=8)
     try:
@@ -53,8 +67,13 @@ def capture(url):
             path += "?" + parsed.query
         connection.request("GET", path, headers={"User-Agent": "MadMallardSiteScout/0.1 (authorized inspection)", "Accept": "text/html", "Accept-Encoding": "identity", "Connection": "close"})
         response = connection.getresponse()
+        if response.status in (301, 302, 303, 307, 308):
+            location = response.getheader("Location")
+            if not location or len(location) > 2048:
+                raise ValueError("Invalid website redirect")
+            return None, location
         if response.status != 200:
-            raise ValueError(f"Target returned HTTP {response.status}; redirects are not followed")
+            raise ValueError(f"Target returned HTTP {response.status}; page could not be captured")
         if "text/html" not in response.getheader("Content-Type", "").lower():
             raise ValueError("Target did not return HTML")
         size = response.getheader("Content-Length")
@@ -63,6 +82,6 @@ def capture(url):
         data = response.read(MAX_CAPTURE_BYTES + 1)
         if len(data) > MAX_CAPTURE_BYTES:
             raise ValueError("Target HTML exceeds 500 KiB")
-        return data.decode("utf-8", errors="replace")
+        return data.decode("utf-8", errors="replace"), None
     finally:
         connection.close()
