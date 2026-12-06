@@ -65,6 +65,13 @@
   <section aria-labelledby="url-analyzer-title">
     <h2 id="url-analyzer-title">Analyze a website URL</h2>
     <p>Enter a website to inspect its source, discover related pages and identify improvements.</p>
+    <form id="capture-login-form">
+      <label for="capture-password">Hosted operator password</label>
+      <input id="capture-password" type="password" autocomplete="current-password" required maxlength="1024">
+      <button type="submit">Sign in</button>
+      <button type="button" id="capture-logout">Sign out</button>
+      <p id="capture-login-status" role="status">Sign in once for hosted scanning.</p>
+    </form>
     <form id="url-analysis-form">
       <label for="website-url">Website URL</label>
       <input id="website-url" type="text" inputmode="url" required maxlength="2048" placeholder="example.com" autocomplete="url">
@@ -74,7 +81,7 @@
       </label>
       <button type="submit" id="analyze-website-url">Analyze website</button>
     </form>
-    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Hosted installations require a private token; use localhost or an HTTPS reverse proxy before entering credentials.</p>
+    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Hosted installations use an HTTPS operator login; legacy Docker token access remains available.</p>
     <pre id="url-analysis-results" role="status" aria-live="polite">Enter an authorized public HTTPS URL to start.</pre>
     <p><a href="#site-report-title">View site report and downloads</a> once analysis succeeds.</p>
   </section>
@@ -363,13 +370,31 @@
       }else{results.textContent=JSON.stringify(data,null,2)}
     }catch(error){results.textContent='Private jobs unavailable: '+error.message}
   });
+  const loginForm=document.getElementById('capture-login-form');
+  const loginStatus=document.getElementById('capture-login-status');
+  async function captureLogin(payload){
+    try {
+      const response=await fetch('/api/capture_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',credentials:'same-origin'});
+      const data=await response.json();
+      loginStatus.textContent=response.ok?(payload.logout?'Signed out.':'Signed in. You can now scan websites.'):(data.error||'Login unavailable.');
+    }catch(error){loginStatus.textContent='Hosted login unavailable.'}
+  }
+  loginForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const field=document.getElementById('capture-password');
+    const password=field.value;
+    field.value='';
+    captureLogin({password});
+  });
+  document.getElementById('capture-logout').addEventListener('click',()=>captureLogin({logout:true}));
+  if(location.protocol!=='https:') loginForm.hidden=true;
   document.getElementById('url-analysis-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const output=document.getElementById('url-analysis-results');
     const url=document.getElementById('website-url').value.trim().replace(/^(?![a-z][a-z0-9+.-]*:\/\/)/i,'https://');
     const authorized=document.getElementById('url-authorized').checked===true;
-    if(!url.startsWith('https://')||url.length>2048){
-      output.textContent='Enter an authorized public HTTPS URL (maximum 2048 characters).';return;
+    if(!/^https?:\/\//i.test(url)||url.length>2048){
+      output.textContent='Enter an authorized public HTTP or HTTPS URL (maximum 2048 characters); capture uses HTTPS.';return;
     }
     if(!authorized){
       output.textContent='Confirm you are authorized to inspect this website first.';return;
@@ -386,6 +411,11 @@
         cache:'no-store'
       });
       let response=await send(null);
+      if(response.status===401 && location.protocol==='https:'){
+        output.textContent='Sign in using the hosted operator login, then retry.';
+        siteReportOutput.textContent='No new report available.';
+        document.getElementById('capture-password').focus();return;
+      }
       if(response.status===401){
         const token=prompt('This host requires a private capture token. Enter it only on localhost or HTTPS:');
         if(!token){output.textContent='This host requires a capture token; request cancelled.';return}

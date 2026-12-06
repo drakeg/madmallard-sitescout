@@ -8,7 +8,7 @@ authentication, form submission, or external-host crawling takes place.
 """
 from urllib.parse import urlsplit, urldefrag
 
-from app.capture import capture
+from app.capture import capture, capture_with_url
 from app.inventory import inventory
 from app.site_report import JOURNEY_HINTS, site_report
 
@@ -72,9 +72,16 @@ def discover_report(start_url, fetch=capture, max_pages=MAX_DISCOVERY_PAGES):
         attempts += 1
         url = pending.pop(0)
         try:
-            html = fetch(url)
+            if fetch is capture:
+                html, final_url = capture_with_url(url)
+                url = final_url
+                if not pages:
+                    hostname = urlsplit(url).hostname
+                scheduled.add(url)
+            else:
+                html = fetch(url)
         except (ValueError, OSError, TimeoutError):
-            if url == first_url:
+            if not pages:
                 raise
             failures.append({"url": url, "status": "Not captured; page availability is unverified"})
             continue

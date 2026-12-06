@@ -20,7 +20,7 @@ async function main() {
     if (!elements.has(id)) {
       elements.set(id, {
         value: '', disabled: id === 'site-report-export', textContent: '',
-        files: [], listeners: {},
+        files: [], listeners: {}, focus() { this.focused = true; },
         addEventListener(name, fn) { this.listeners[name] = fn; },
         requestSubmit() { return this.listeners.submit?.({ preventDefault() {} }); },
         children: [], replaceChildren() { this.children = []; },
@@ -40,7 +40,7 @@ async function main() {
     createTextNode(text) { return { text }; },
   };
   const ctx = {
-    document, TextEncoder, Blob,
+    document, TextEncoder, Blob, location: { protocol: 'https:' },
     URL: {
       createObjectURL(blob) { urls.push(blob); return 'blob:test-report'; },
       revokeObjectURL(url) { assert.equal(url, 'blob:test-report'); },
@@ -66,7 +66,7 @@ async function main() {
       if (url === '/api/url_report') {
         const payload=JSON.parse(config.body);
         assert.equal(payload.authorized,true);
-        assert.equal(payload.url,'https://sample.example/');
+        assert.ok(['http://sample.example/','https://sample.example/'].includes(payload.url));
         if(requiresToken&&!config.headers.Authorization)return {status:401,ok:false,json:async()=>({error:'Token required'})};
         if(requiresToken)assert.equal(config.headers.Authorization,'Bearer transient-secret');
         else assert.equal(config.headers.Authorization,undefined);
@@ -115,8 +115,9 @@ async function main() {
   element('website-url').value='http://sample.example/';
   element('url-authorized').checked=true;
   await liveForm.listeners.submit({preventDefault(){}});
-  assert.match(liveResult.textContent,/public HTTPS URL/);
-  assert.equal(authorizedUrlRequests,0);
+  assert.match(liveResult.textContent,/Analyzed 1 authorized HTTPS page/);
+  assert.equal(authorizedUrlRequests,1);
+  authorizedUrlRequests=0;
   element('website-url').value='https://sample.example/';
   element('url-authorized').checked=false;
   await liveForm.listeners.submit({preventDefault(){}});
@@ -128,6 +129,10 @@ async function main() {
   assert.match(liveResult.textContent,/Analyzed 1 authorized HTTPS page/);
   requiresToken=true;
   operatorToken=null;
+  await liveForm.listeners.submit({preventDefault(){}});
+  assert.match(liveResult.textContent,/Sign in using the hosted operator login/);
+  assert.equal(element('capture-password').focused,true);
+  ctx.location.protocol='http:';
   await liveForm.listeners.submit({preventDefault(){}});
   assert.match(liveResult.textContent,/requires a capture token/);
   assert.equal(authorizedUrlRequests,1);

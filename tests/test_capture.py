@@ -26,3 +26,29 @@ class CaptureSafetyTests(unittest.TestCase):
             return [(2,1,6,"",("93.184.215.14",443)),(2,1,6,"",("10.0.0.1",443))]
         with self.assertRaises(ValueError):
             validate_target("https://example.org", resolver)
+
+class CaptureRedirectTests(unittest.TestCase):
+    @patch("app.capture._capture_once", side_effect=[(None, "/home"), ("<h1>Home</h1>", None)])
+    def test_same_host_redirect(self, fetch):
+        from app.capture import capture
+        self.assertEqual(capture("https://example.org/"), "<h1>Home</h1>")
+        self.assertEqual(fetch.call_args.args, ("https://example.org/home",))
+
+    @patch("app.capture._capture_once", return_value=(None, "https://other.example/"))
+    def test_cross_host_redirect_blocked(self, fetch):
+        from app.capture import capture
+        with self.assertRaises(ValueError):
+            capture("https://example.org/")
+        self.assertEqual(fetch.call_count, 1)
+
+    @patch("app.capture._capture_once", return_value=(None, "/loop"))
+    def test_redirect_limit(self, fetch):
+        from app.capture import capture
+        with self.assertRaises(ValueError):
+            capture("https://example.org/")
+        self.assertEqual(fetch.call_count, 4)
+
+    @patch("app.capture._capture_once", side_effect=[(None, "https://www.example.org/home"), ("<h1>Home</h1>", None)])
+    def test_www_redirect_reports_final_url(self, fetch):
+        from app.capture import capture_with_url
+        self.assertEqual(capture_with_url("https://example.org/"), ("<h1>Home</h1>", "https://www.example.org/home"))

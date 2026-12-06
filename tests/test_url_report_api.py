@@ -77,10 +77,18 @@ class UrlReportTests(unittest.TestCase):
         captured.assert_any_call("https://example.org/")
         captured.assert_any_call("https://example.org/contact")
 
+    def test_http_input_upgrades_to_https(self):
+        captured=Mock(return_value='<title>Example</title><h1>Home</h1>')
+        with patch.dict(os.environ, {"SITESCOUT_CAPTURE_ENABLED":"true"}):
+            with patch("app.url_report_api.url_report_capture_access",return_value=(200,None)):
+                result=request({"url":"http://example.org/","authorized":True},captured)
+        self.assertEqual(result.status,200)
+        captured.assert_called_once_with("https://example.org/")
+
     def test_auth_rate_limit_failure_and_rejects_unsupported_url(self):
         captured=Mock()
         with patch.dict(os.environ, {"SITESCOUT_CAPTURE_ENABLED":"true"}):
-            for url in ("http://example.org/","file:///etc/passwd","",None,"https://example.org/"+"a"*2048):
+            for url in ("ftp://example.org/","file:///etc/passwd","",None,"https://example.org/"+"a"*2048):
                 with self.subTest(url=str(url)[:35]):
                     result=request({"url":url,"authorized":True},captured)
                     self.assertEqual(result.status,400)
