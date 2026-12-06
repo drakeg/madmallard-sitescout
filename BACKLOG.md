@@ -128,3 +128,5 @@ Bulk unsolicited emailing, impersonation, unlicensed content copying, paid-only 
 | SS-068 | P0 | 2 | Hosted URL analysis | Deploy authenticated URL endpoint and verify production inspection | IN REVIEW |
 
 SS-068 follow-up (P0): hosted account login, shared rate limits, durable audit records, final URL attribution, and deployed public-site smoke tests remain pending. HTTP input upgrade and bounded same-host redirects are in review.
+
+SS-068 follow-up: single-operator hosted sign-in and safe capture diagnostics in draft PR #74. Remaining: database-backed accounts and settings, shared rate limits/audit, HTTP-only targets, broader redirect policy and hosted verification.
