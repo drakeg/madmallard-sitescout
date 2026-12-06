@@ -368,8 +368,8 @@
     const output=document.getElementById('url-analysis-results');
     const url=document.getElementById('website-url').value.trim().replace(/^(?![a-z][a-z0-9+.-]*:\/\/)/i,'https://');
     const authorized=document.getElementById('url-authorized').checked===true;
-    if(!url.startsWith('https://')||url.length>2048){
-      output.textContent='Enter an authorized public HTTPS URL (maximum 2048 characters).';return;
+    if(!/^https?:\/\//i.test(url)||url.length>2048){
+      output.textContent='Enter an authorized public HTTP or HTTPS URL (maximum 2048 characters); capture uses HTTPS.';return;
     }
     if(!authorized){
       output.textContent='Confirm you are authorized to inspect this website first.';return;
