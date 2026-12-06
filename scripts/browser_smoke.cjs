@@ -97,6 +97,7 @@ async function main() {
     assert.match(printable, /Delivery: NOT TESTED/);
     await page.locator('#advanced-html-analysis summary').click();
     assert.equal(await page.locator('#analyzer').isVisible(), true);
+    await page.locator('#saved-pages-tools summary').click();
     await page.locator('#site-report-json').fill('[]');
     assert.equal(await page.locator('#site-report-export').isDisabled(), true);
     assert.equal(await page.locator('#site-next-actions article').count(), 0);

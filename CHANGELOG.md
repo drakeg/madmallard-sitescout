@@ -120,3 +120,5 @@ All notable changes will be documented here. Format follows Keep a Changelog; ve
 - Added configurable PNG logo, favicon and printable report branding with backward-compatible persistent profiles.
 
 - Redesigned the inspection workspace with neutral SiteScout branding and footer-only developer credit.
+
+- Focused workspace: primary URL inspection, collapsed technical imports and review tools.

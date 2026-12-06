@@ -42,6 +42,13 @@
     article,.finding,.metrics div,.report-card{background:#f5f7f2;border-color:#d5dfd3;color:#25362b}.finding,.report-card{border-left-color:#315b47}.status{background:#e1eadf;color:#33483b}.report-card.medium{border-left-color:#b76c28}.report-card.high{border-left-color:#ad4141}
     footer{border-color:#d0d9ce;color:#526158;font-size:.85rem}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:white;padding:1rem;z-index:5}
     @media(max-width:600px){.workspace-nav{padding:1rem}.workspace-nav div{gap:.8rem}header{padding:1.8rem 1rem}main{padding:1rem}.demo-link{margin:.8rem 0}button{max-width:100%;white-space:normal}input,textarea,select{max-width:100%}}
+
+    header{padding-top:1.1rem;padding-bottom:1.1rem;background:#fff}header h1{font:700 1.6rem system-ui;letter-spacing:-.04em}header p{font-size:.92rem;margin:0}.eyebrow{font-size:.7rem}
+    main{max-width:960px;padding-top:1.5rem}main>section,main>details{box-shadow:none;border-radius:10px}main>section:first-of-type{border-top:3px solid var(--brand-accent)}
+    #url-analysis-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;align-items:center}#url-analysis-form label{grid-column:1/-1;margin:0}#website-url{grid-column:1/-1;font-size:1.1rem;padding:1rem}#url-analysis-form button{grid-column:1/-1;justify-self:start;margin:.4rem 0}#url-analysis-results{min-height:0}
+    .scope-guide .explainer{border:0;padding:0;background:transparent}.export-actions{display:flex;flex-wrap:wrap;gap:.5rem}.export-actions button{margin:0}.export-actions button:disabled{opacity:.55}
+    #site-report-title{margin-bottom:.5rem}#site-report-form textarea{min-height:160px}details summary{padding:.35rem 0}details[open]>summary{margin-bottom:.8rem}
+    @media(max-width:600px){header{padding:1rem}#url-analysis-form button{width:100%}.export-actions button{width:100%}}
   </style>
 </head>
 <body>
@@ -51,27 +58,27 @@
   <div class="eyebrow" id="brand-company">Website intelligence workspace</div>
   <img id="brand-logo" alt="" hidden style="max-width:180px;max-height:90px;object-fit:contain">
   <h1 id="brand-product">SiteScout</h1>
-  <p>Inspect websites. Find evidence. Turn findings into a practical improvement plan.</p>
+  <p>Website inspection and actionable client reports.</p>
 </header>
 <main>
-  <div class="workspace-kicker">WORKSPACE <span> / </span> WEBSITE REVIEW</div>
+
   <section aria-labelledby="url-analyzer-title">
-    <div class="section-kicker">01 / INSPECT</div><h2 id="url-analyzer-title">Analyze a website URL</h2>
-    <p>Enter an authorized public HTTPS page URL. SiteScout securely retrieves the requested page and up to two same-host linked pages when live inspection is enabled. You do not need to paste HTML.</p>
+    <h2 id="url-analyzer-title">Analyze a website URL</h2>
+    <p>Enter a website to inspect its source, discover related pages and identify improvements.</p>
     <form id="url-analysis-form">
       <label for="website-url">Website URL</label>
       <input id="website-url" type="text" inputmode="url" required maxlength="2048" placeholder="example.com" autocomplete="url">
       <label for="url-authorized">
         <input id="url-authorized" type="checkbox" required style="width:auto">
-        I have permission to inspect this publicly accessible page.
+        I have permission to inspect this website.
       </label>
-      <button type="submit" id="analyze-website-url">Analyze website URL</button> <a class="demo-link" href="#site-report-title">Try a saved-page demo ↗</a>
+      <button type="submit" id="analyze-website-url">Analyze website</button>
     </form>
     <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Hosted installations require a private token; use localhost or an HTTPS reverse proxy before entering credentials.</p>
     <pre id="url-analysis-results" role="status" aria-live="polite">Enter an authorized public HTTPS URL to start.</pre>
     <p><a href="#site-report-title">View site report and downloads</a> once analysis succeeds.</p>
   </section>
-  <section class="explainer" aria-labelledby="how-it-works">
+  <details class="scope-guide"><summary>What does an inspection cover?</summary><section class="explainer" aria-labelledby="how-it-works">
     <h2 id="how-it-works">What SiteScout actually does</h2>
     <p>SiteScout is an <strong>early-stage website inspection and improvement planner</strong>, not a full website audit or a redesign generator yet. It captures the source HTML of up to three authorized HTTPS pages, examines what's declared in that HTML, and helps you decide what deserves manual testing or improvement.</p>
     <div class="report-overview">
@@ -81,7 +88,7 @@
       <div><h3>4. Export findings</h3><p>Download a printable customer review, an action-plan CSV, and form testing checklist. Human testing and sign-off are still required.</p></div>
     </div>
     <p><strong>Not tested:</strong> rendered layout, mobile usability, Lighthouse performance, WCAG conformance, SEO rankings, broken links, JavaScript, customer journey completion, form delivery, payments, bookings, or CRM integrations. Uncaptured pages are <strong>unknown</strong>, not broken. Findings are review suggestions, not certifications.</p>
-  </section>
+  </section></details>
   <details id="advanced-html-analysis">
     <summary>Advanced: analyze manually saved HTML</summary>
   <section aria-labelledby="analyzer-title">
@@ -113,9 +120,9 @@
   </section>
   </details>
   <section aria-labelledby="site-report-title">
-    <div class="section-kicker">02 / REVIEW & EXPORT</div><h2 id="site-report-title">Multi-page saved website report</h2>
-    <p>Combine up to 20 authorized, saved HTML pages into a navigation and form inventory. This never crawls, visits or submits to a website.</p>
-    <form id="site-report-form">
+    <h2 id="site-report-title">Inspection report</h2>
+    <p>Review evidence from your inspection, prioritize improvements and export a client report.</p>
+    <details id="saved-pages-tools"><summary>Import saved pages or try a demo</summary><form id="site-report-form">
       <label for="site-report-file">Import saved pages manifest (.json)</label>
       <input id="site-report-file" type="file" accept=".json,application/json">
       <label for="site-report-json">Saved pages JSON (editable after import)</label>
@@ -123,11 +130,12 @@
       <p class="hint">JSON array of URL/HTML objects. Maximum 500 KiB per page and 2 MB total. Files are read in your browser; results are never automatically stored.</p>
       <button type="submit">Generate site report</button>
       <button type="button" class="secondary" id="site-report-demo">Load three-page demo</button>
+    </form></details><div class="export-actions" aria-label="Report downloads">
       <button type="button" class="secondary" id="site-report-export" disabled>Download report JSON</button>
       <button type="button" class="secondary" id="site-report-checklist-export" disabled>Download form verification checklist CSV</button>
       <button type="button" class="secondary" id="site-remediation-export" disabled>Download remediation action plan CSV</button>
       <button type="button" class="secondary" id="site-printable-export" disabled>Download printable client report</button>
-    </form>
+    </div>
     <h3>Report at a glance</h3>
     <p id="site-report-highlights" role="status" aria-live="polite">Analyze saved pages to see the review priorities.</p>
     <h3>Recommended next steps</h3>
@@ -146,18 +154,18 @@
     <details id="raw-report-details"><summary>Show technical report JSON (advanced)</summary>
       <pre id="site-report-results" role="status" aria-live="polite">No site report yet.</pre>
     </details>
-    <h3>Review completed form tests</h3>
+    <details><summary>Review completed form tests</summary>
     <p>After testing permitted synthetic submissions, fill in the downloaded CSV's Status, Observed result, and Reviewer columns. The review counts are reviewer-reported, not independent delivery verification.</p>
     <label for="site-checklist-file">Completed verification checklist (.csv)</label>
     <input type="file" id="site-checklist-file" accept=".csv,text/csv">
     <button type="button" class="secondary" id="review-site-checklist">Review completed checklist</button>
     <pre id="site-checklist-review-results" role="status" aria-live="polite">No checklist reviewed yet.</pre>
-    <h3>Review updated remediation actions</h3>
+    </details><details><summary>Review updated remediation actions</summary>
     <p>After assigning owners and recording implementation evidence in the remediation CSV, import the updated plan to see unresolved work. All progress is human-reported, not independently verified.</p>
     <label for="site-remediation-review-file">Updated remediation action plan (.csv)</label>
     <input type="file" id="site-remediation-review-file" accept=".csv,text/csv">
     <button type="button" class="secondary" id="review-site-remediation">Review remediation progress</button>
-    <pre id="site-remediation-review-results" role="status" aria-live="polite">No remediation action plan reviewed yet.</pre>
+    <pre id="site-remediation-review-results" role="status" aria-live="polite">No remediation action plan reviewed yet.</pre></details>
   </section>
   <details id="branding-settings">
     <summary>Workspace branding</summary>
