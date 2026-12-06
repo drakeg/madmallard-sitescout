@@ -57,17 +57,17 @@
   <div class="workspace-kicker">WORKSPACE <span> / </span> WEBSITE REVIEW</div>
   <section aria-labelledby="url-analyzer-title">
     <div class="section-kicker">01 / INSPECT</div><h2 id="url-analyzer-title">Analyze a website URL</h2>
-    <p>Enter an authorized public HTTPS page URL. SiteScout securely retrieves the requested page and up to two same-host linked pages on an enabled, trusted Docker host. You do not need to paste HTML.</p>
+    <p>Enter an authorized public HTTPS page URL. SiteScout securely retrieves the requested page and up to two same-host linked pages when live inspection is enabled. You do not need to paste HTML.</p>
     <form id="url-analysis-form">
       <label for="website-url">Website URL</label>
-      <input id="website-url" type="url" required maxlength="2048" placeholder="https://example.com/" autocomplete="url">
+      <input id="website-url" type="text" inputmode="url" required maxlength="2048" placeholder="example.com" autocomplete="url">
       <label for="url-authorized">
         <input id="url-authorized" type="checkbox" required style="width:auto">
         I have permission to inspect this publicly accessible page.
       </label>
       <button type="submit" id="analyze-website-url">Analyze website URL</button> <a class="demo-link" href="#site-report-title">Try a saved-page demo ↗</a>
     </form>
-    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Other installations require a private token; use localhost or an HTTPS reverse proxy before entering credentials.</p>
+    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Hosted installations require a private token; use localhost or an HTTPS reverse proxy before entering credentials.</p>
     <pre id="url-analysis-results" role="status" aria-live="polite">Enter an authorized public HTTPS URL to start.</pre>
     <p><a href="#site-report-title">View site report and downloads</a> once analysis succeeds.</p>
   </section>
@@ -358,7 +358,7 @@
   document.getElementById('url-analysis-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const output=document.getElementById('url-analysis-results');
-    const url=document.getElementById('website-url').value.trim();
+    const url=document.getElementById('website-url').value.trim().replace(/^(?![a-z][a-z0-9+.-]*:\/\/)/i,'https://');
     const authorized=document.getElementById('url-authorized').checked===true;
     if(!url.startsWith('https://')||url.length>2048){
       output.textContent='Enter an authorized public HTTPS URL (maximum 2048 characters).';return;

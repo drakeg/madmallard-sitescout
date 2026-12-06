@@ -33,7 +33,9 @@ def main():
         raise SystemExit("Container health route never became ready")
 
     code, body = request("/")
-    assert code == 200 and "Mad Mallard SiteScout" in body, "Dashboard missing"
+    assert code == 200 and '<h1 id="brand-product">SiteScout</h1>' in body, "Dashboard missing"
+    assert 'id="url-analysis-form"' in body, "URL inspection form missing"
+    assert "Developed by Mad Mallard Solutions" in body, "Developer attribution missing"
     for path, payload in (
         ("/api/jobs", None),
         ("/api/capture", {"url": "https://example.org"}),
