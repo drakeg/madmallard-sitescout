@@ -66,12 +66,20 @@
     <h2 id="url-analyzer-title">Analyze a website URL</h2>
     <p>Enter a website to inspect its source, discover related pages and identify improvements.</p>
     <form id="capture-login-form">
-      <label for="capture-password">Hosted operator password</label>
+      <label for="capture-username">Username</label><input id="capture-username" autocomplete="username" required maxlength="100">
+      <label for="capture-password">Password</label>
       <input id="capture-password" type="password" autocomplete="current-password" required maxlength="1024">
       <button type="submit">Sign in</button>
+      <div id="setup-fields" hidden><label for="setup-token">One-time setup authorization</label><input id="setup-token" type="password" autocomplete="off"><button type="button" id="create-owner">Create initial owner</button></div>
       <button type="button" id="capture-logout">Sign out</button>
       <p id="capture-login-status" role="status">Sign in once for hosted scanning.</p>
     </form>
+    <details id="account-admin" hidden><summary>Administration</summary>
+      <form id="scan-settings-form"><label><input type="checkbox" id="scan-enabled"> Enable website scans</label><label for="scan-limit">Scans per user per minute</label><input id="scan-limit" type="number" min="1" max="20" required><button>Save settings</button></form>
+      <h3>Users</h3><pre id="account-users"></pre>
+      <form id="account-user-form"><label for="admin-user">Username</label><input id="admin-user" required maxlength="100"><label for="admin-password">Password (required for new users)</label><input id="admin-password" type="password" autocomplete="new-password"><label for="admin-role">Role</label><select id="admin-role"><option value="operator">Operator</option><option value="admin">Administrator</option></select><label><input id="admin-active" type="checkbox" checked> Active</label><button type="submit">Create account</button><button type="button" id="update-account">Update account</button></form>
+      <h3>Recent audit events</h3><pre id="account-audit"></pre><p id="admin-status" role="status"></p>
+    </details>
     <form id="url-analysis-form">
       <label for="website-url">Website URL</label>
       <input id="website-url" type="text" inputmode="url" required maxlength="2048" placeholder="example.com" autocomplete="url">
@@ -81,7 +89,7 @@
       </label>
       <button type="submit" id="analyze-website-url">Analyze website</button>
     </form>
-    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Hosted installations use an HTTPS operator login; legacy Docker token access remains available.</p>
+    <p class="hint">Up to three same-host HTTPS pages per request; limited HTML link discovery, no JavaScript execution, forms, or outreach. Docker operators can enable restricted trusted-LAN mode without a token prompt. Sign in to a configured account over HTTPS. Administrators manage scan settings and users here.</p>
     <pre id="url-analysis-results" role="status" aria-live="polite">Enter an authorized public HTTPS URL to start.</pre>
     <p><a href="#site-report-title">View site report and downloads</a> once analysis succeeds.</p>
   </section>
@@ -372,22 +380,59 @@
   });
   const loginForm=document.getElementById('capture-login-form');
   const loginStatus=document.getElementById('capture-login-status');
-  async function captureLogin(payload){
-    try {
-      const response=await fetch('/api/capture_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',credentials:'same-origin'});
-      const data=await response.json();
-      loginStatus.textContent=response.ok?(payload.logout?'Signed out.':'Signed in. You can now scan websites.'):(data.error||'Login unavailable.');
-    }catch(error){loginStatus.textContent='Hosted login unavailable.'}
+  const byId=id=>document.getElementById(id);
+  async function accountRequest(payload){
+    const response=await fetch('/api/capture_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',credentials:'same-origin'});
+    const data=await response.json();
+    if(!response.ok) throw Error(data.error||'Account request failed');
+    return data;
   }
-  loginForm.addEventListener('submit',event=>{
-    event.preventDefault();
-    const field=document.getElementById('capture-password');
-    const password=field.value;
+  function showAdmin(data){
+    byId('scan-enabled').checked=data.settings.capture_enabled==='true';
+    byId('scan-limit').value=data.settings.scan_limit;
+    byId('account-users').textContent=data.users.map(u=>u.username+' — '+u.role+' — '+(u.active?'Active':'Disabled')).join('\n');
+    byId('account-audit').textContent=data.audit.map(e=>new Date(e.created*1000).toLocaleString()+' — '+e.actor+' — '+e.event).join('\n');
+  }
+  async function refreshAccount(){
+    byId('account-admin').hidden=true;
+    try{
+      const data=await accountRequest({action:'status'});
+      byId('setup-fields').hidden=!data.setup_required;
+      loginStatus.textContent=data.user?'Signed in as '+data.user.username:data.setup_required?'Create the initial owner to begin.':'Sign in to scan websites.';
+      if(data.user && ['owner','admin'].includes(data.user.role)){
+        showAdmin(await accountRequest({action:'list'}));
+        byId('account-admin').hidden=false;
+      }
+    }catch(error){loginStatus.textContent=error.message}
+  }
+  async function accountAction(payload){
+    try{await accountRequest(payload);await refreshAccount()}
+    catch(error){loginStatus.textContent=error.message}
+  }
+  function loginValues(){
+    const field=byId('capture-password'), password=field.value;
     field.value='';
-    captureLogin({password});
+    return {username:byId('capture-username').value,password};
+  }
+  loginForm.addEventListener('submit',event=>{event.preventDefault();accountAction({action:'login',...loginValues()})});
+  byId('create-owner').addEventListener('click',()=>{
+    const field=byId('setup-token'),setup_token=field.value;field.value='';
+    accountAction({action:'setup',...loginValues(),setup_token});
   });
-  document.getElementById('capture-logout').addEventListener('click',()=>captureLogin({logout:true}));
+  byId('capture-logout').addEventListener('click',()=>accountAction({action:'logout'}));
+  async function adminAction(payload){
+    try{showAdmin(await accountRequest(payload));byId('admin-status').textContent='Saved.'}
+    catch(error){byId('admin-status').textContent=error.message}
+  }
+  byId('scan-settings-form').addEventListener('submit',event=>{event.preventDefault();adminAction({action:'settings',capture_enabled:byId('scan-enabled').checked,scan_limit:Number(byId('scan-limit').value)})});
+  function userAction(action){
+    const field=byId('admin-password'),password=field.value;field.value='';
+    adminAction({action,username:byId('admin-user').value,password,role:byId('admin-role').value,active:byId('admin-active').checked});
+  }
+  byId('account-user-form').addEventListener('submit',event=>{event.preventDefault();userAction('create_user')});
+  byId('update-account').addEventListener('click',()=>userAction('update_user'));
   if(location.protocol!=='https:') loginForm.hidden=true;
+  else refreshAccount();
   document.getElementById('url-analysis-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const output=document.getElementById('url-analysis-results');
