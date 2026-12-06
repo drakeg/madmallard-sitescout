@@ -47,3 +47,8 @@ class CaptureRedirectTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture("https://example.org/")
         self.assertEqual(fetch.call_count, 4)
+
+    @patch("app.capture._capture_once", side_effect=[(None, "https://www.example.org/home"), ("<h1>Home</h1>", None)])
+    def test_www_redirect_reports_final_url(self, fetch):
+        from app.capture import capture_with_url
+        self.assertEqual(capture_with_url("https://example.org/"), ("<h1>Home</h1>", "https://www.example.org/home"))
