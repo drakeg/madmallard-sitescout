@@ -6,8 +6,10 @@ admission throttling, and deterministic offline report parser.
 """
 import json
 import os
+import ssl
+import http.client
 
-from app.capture import capture
+from app.capture import capture, CaptureError
 from app.capture_guard import url_report_capture_access
 from app.http_api import send_json
 from app.site_discovery import discover_report
@@ -47,6 +49,14 @@ def respond_url_report(handler, capture_fn=capture):
             "report": report,
             "capture_scope": "Up to three authorized, same-host public HTTPS pages; no JavaScript or form submissions",
         })
+    except CaptureError as exc:
+        send_json(handler, 400, {"error": str(exc)})
+    except ssl.SSLCertVerificationError:
+        send_json(handler, 502, {"error": "Target TLS certificate could not be verified"})
+    except TimeoutError:
+        send_json(handler, 504, {"error": "Target website timed out"})
+    except http.client.HTTPException:
+        send_json(handler, 502, {"error": "Target returned an invalid HTTP response"})
     except (ValueError, TypeError, UnicodeError, json.JSONDecodeError):
         send_json(handler, 400, {"error": "Invalid URL, inaccessible page, or invalid captured HTML"})
     except (OSError, TimeoutError):
