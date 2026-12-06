@@ -50,6 +50,11 @@ def url_report_capture_access(headers):
     """
     from urllib.parse import urlsplit
 
+    from app.capture_session import valid_session
+    if valid_session(headers):
+        if not guard.admit():
+            return 429, "Capture rate limit reached; retry later"
+        return 200, None
     if headers.get("Authorization", ""):
         return capture_access(headers)
     if os.environ.get("SITESCOUT_TRUSTED_LAN_NO_TOKEN") != "true":
