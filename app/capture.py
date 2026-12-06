@@ -1,4 +1,4 @@
-"""Opt-in Docker-only public HTTPS capture with DNS pinning and no redirects."""
+"""Opt-in public HTTPS capture with DNS pinning and bounded redirects."""
 import http.client
 import ipaddress
 import socket
@@ -52,9 +52,7 @@ def capture(url):
             return html
         target = urljoin(url, redirect)
         if urlsplit(target).hostname != urlsplit(url).hostname:
-            old, new = urlsplit(url).hostname, urlsplit(target).hostname
-            if not old or not new or old.removeprefix("www.") != new.removeprefix("www."):
-                raise ValueError("Redirect to a different website; enter its final HTTPS URL")
+            raise ValueError("Redirect to a different hostname; enter its final HTTPS URL")
         url = target
     raise ValueError("Too many website redirects")
 
