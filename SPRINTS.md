@@ -205,3 +205,6 @@ SS-069: focused workspace cleanup; browser QA pending.
 Accept HTTP input by upgrading to HTTPS and permit bounded same-host HTTPS redirects with per-hop public DNS validation. Regression coverage added; hosted account sessions, shared quotas, audit logs and deployed real-site verification remain open. Redirected path attribution requires further work.
 
 SS-068 follow-up: hosted operator sign-in via expiring Secure/HttpOnly cookie, www alias redirect attribution and safe capture errors committed. CI, hosted deployment and end-to-end scans remain unverified; persistent accounts and distributed abuse controls remain open.
+
+### SS-070 — application foundation remediation
+Replace shared operator password with database-backed owner/admin/operator accounts, revocable sessions, protected one-time setup, GUI scan enablement and quotas, user management, and audit events. SQLite regression tests and PostgreSQL deployment path; production verification, persistent branding and recovery remain gates.
