@@ -198,3 +198,5 @@ SS-065: shared dashboard accent tokens and contrast-aware button text and report
 SS-065 merged (#69). SS-066 adds bounded PNG logo profiles and header/favicon/printable report rendering; other exports and full branding remain pending.
 
 SS-067: Creative Studio/Taste workspace redesign; retain existing HTML and APIs, move developer credit to footer, add responsive browser assertions.
+
+SS-069: focused workspace cleanup; browser QA pending.
