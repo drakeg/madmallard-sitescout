@@ -73,6 +73,10 @@ async function main() {
     }
     assert.equal(await page.locator('header').getByText('Mad Mallard Solutions').count(),0);
     assert.match(await page.locator('footer').innerText(),/Developed by Mad Mallard Solutions/);
+    const scopeGuide = page.locator('details.scope-guide');
+    assert.equal(await scopeGuide.locator('#how-it-works').isVisible(), false);
+    await scopeGuide.locator('summary').click();
+    await scopeGuide.locator('#how-it-works').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#how-it-works').innerText(), 'What SiteScout actually does');
     assert.match(await page.locator('main').innerText(), /Not tested:/);
     await page.locator('#website-url').fill('https://sample.example/');
