@@ -200,3 +200,6 @@ SS-065 merged (#69). SS-066 adds bounded PNG logo profiles and header/favicon/pr
 SS-067: Creative Studio/Taste workspace redesign; retain existing HTML and APIs, move developer credit to footer, add responsive browser assertions.
 
 SS-069: focused workspace cleanup; browser QA pending.
+
+### SS-068 — hosted capture recovery
+Accept HTTP input by upgrading to HTTPS and permit bounded same-host HTTPS redirects with per-hop public DNS validation. Regression coverage added; hosted account sessions, shared quotas, audit logs and deployed real-site verification remain open. Redirected path attribution requires further work.
