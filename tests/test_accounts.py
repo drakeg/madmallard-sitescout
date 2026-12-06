@@ -1,12 +1,19 @@
 import os
+from contextlib import contextmanager
 import tempfile
 import unittest
 from unittest.mock import patch
 from app import accounts as a
 
+@contextmanager
+def test_database(tmp):
+    url = os.environ.get("SITESCOUT_TEST_POSTGRES_URL", "")
+    with patch.dict(os.environ, {"SITESCOUT_ACCOUNTS_DB":tmp+"/accounts.db","SITESCOUT_DATABASE_URL":url,"SITESCOUT_SETUP_TOKEN":"x"*32}):
+        yield
+
 class AccountsTests(unittest.TestCase):
     def test_setup_roles_settings_and_revocation(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"SITESCOUT_ACCOUNTS_DB":tmp+"/accounts.db","SITESCOUT_DATABASE_URL":"","SITESCOUT_SETUP_TOKEN":"x"*32}):
+        with tempfile.TemporaryDirectory() as tmp, test_database(tmp):
             with a.database() as db:
                 a.migrate(db)
                 self.assertEqual(a.settings(db)["capture_enabled"],"false")
