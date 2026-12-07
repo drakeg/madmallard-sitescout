@@ -67,6 +67,9 @@ def write_brand(path, value):
     return value
 
 def respond_brand(handler, method):
+    from app.accounts import configured
+    if configured() or os.environ.get("VERCEL") == "1":
+        return respond_managed_brand(handler, method)
     path = Path(os.environ.get("SITESCOUT_BRANDING_FILE", "/data/branding.json"))
     if method == "POST":
         status, actor = authenticate_operator(handler.headers)
@@ -86,4 +89,37 @@ def respond_brand(handler, method):
     except (ValueError, UnicodeError):
         return send_json(handler, 400, {"error": "Invalid branding configuration"})
     except OSError:
+        return send_json(handler, 503, {"error": "Branding storage unavailable"})
+
+
+def respond_managed_brand(handler, method):
+    """Use persistent account settings, never legacy tokens in managed mode."""
+    from app import accounts as a
+    from app.accounts_api import token
+    from app.capture_session import same_origin
+
+    if method == "POST" and not same_origin(handler.headers):
+        return send_json(handler, 403, {"error": "Same-origin HTTPS required"})
+    try:
+        with a.database() as db:
+            a.migrate(db)
+            a.lock(db)
+            stored = a.execute(db, "SELECT value FROM ss_settings WHERE name=?", ("branding",)).fetchone()
+            if method == "GET":
+                return send_json(handler, 200, validate_brand(json.loads(stored["value"])) if stored else read_brand(Path(os.environ.get("SITESCOUT_BRANDING_FILE", "/data/branding.json"))))
+            actor = a.identity(db, token(handler.headers))
+            if not actor:
+                return send_json(handler, 401, {"error": "Sign in first"})
+            if actor["role"] not in ("owner", "admin"):
+                return send_json(handler, 403, {"error": "Branding administrator required"})
+            size = int(handler.headers.get("Content-Length", "0"))
+            if not 0 < size <= 96000:
+                return send_json(handler, 413, {"error": "Invalid request size"})
+            value = validate_brand(json.loads(handler.rfile.read(size)))
+            a.execute(db, "INSERT INTO ss_settings(name,value) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", ("branding", json.dumps(value)))
+            a.audit(db, actor["username"], "branding_updated")
+        return send_json(handler, 200, value)
+    except (ValueError, UnicodeError):
+        return send_json(handler, 400, {"error": "Invalid branding configuration"})
+    except Exception:
         return send_json(handler, 503, {"error": "Branding storage unavailable"})
