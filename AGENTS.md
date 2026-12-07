@@ -26,3 +26,6 @@ Never enable capture by default or expose the capture worker on a public interfa
 
 ## White-label integration gate
 Prefer headless/API integrations behind the unified SiteScout interface. Before adopting any engine, record its license, redistribution and commercial-use terms, required notices, branding/trademark constraints and operational cost. Never remove mandatory attribution. Customer-facing branding must be configurable without rebuilding containers; track any incomplete surfaces in the backlog.
+
+## Mandatory application foundation
+Prioritize database-backed accounts, secure first-run owner creation, revocable sessions, role-based administration and persistent settings before unrelated features. Routine settings belong in the GUI; database connection and bootstrap authorization remain external secrets. Test permission denial, restart persistence and deployment before claiming completion.
