@@ -106,7 +106,10 @@ def respond_managed_brand(handler, method):
             a.lock(db)
             stored = a.execute(db, "SELECT value FROM ss_settings WHERE name=?", ("branding",)).fetchone()
             if method == "GET":
-                return send_json(handler, 200, validate_brand(json.loads(stored["value"])) if stored else read_brand(Path(os.environ.get("SITESCOUT_BRANDING_FILE", "/data/branding.json"))))
+                value = validate_brand(json.loads(stored["value"])) if stored else read_brand(Path(os.environ.get("SITESCOUT_BRANDING_FILE", "/data/branding.json")))
+                if not stored:
+                    a.execute(db, "INSERT INTO ss_settings(name,value) VALUES (?,?) ON CONFLICT(name) DO NOTHING", ("branding", json.dumps(value)))
+                return send_json(handler, 200, value)
             actor = a.identity(db, token(handler.headers))
             if not actor:
                 return send_json(handler, 401, {"error": "Sign in first"})
