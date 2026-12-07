@@ -109,18 +109,18 @@ def respond_managed_brand(handler, method):
                 value = validate_brand(json.loads(stored["value"])) if stored else read_brand(Path(os.environ.get("SITESCOUT_BRANDING_FILE", "/data/branding.json")))
                 if not stored:
                     a.execute(db, "INSERT INTO ss_settings(name,value) VALUES (?,?) ON CONFLICT(name) DO NOTHING", ("branding", json.dumps(value)))
-                return send_json(handler, 200, value)
-            actor = a.identity(db, token(handler.headers))
-            if not actor:
-                return send_json(handler, 401, {"error": "Sign in first"})
-            if actor["role"] not in ("owner", "admin"):
-                return send_json(handler, 403, {"error": "Branding administrator required"})
-            size = int(handler.headers.get("Content-Length", "0"))
-            if not 0 < size <= 96000:
-                return send_json(handler, 413, {"error": "Invalid request size"})
-            value = validate_brand(json.loads(handler.rfile.read(size)))
-            a.execute(db, "INSERT INTO ss_settings(name,value) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", ("branding", json.dumps(value)))
-            a.audit(db, actor["username"], "branding_updated")
+            else:
+                actor = a.identity(db, token(handler.headers))
+                if not actor:
+                    return send_json(handler, 401, {"error": "Sign in first"})
+                if actor["role"] not in ("owner", "admin"):
+                    return send_json(handler, 403, {"error": "Branding administrator required"})
+                size = int(handler.headers.get("Content-Length", "0"))
+                if not 0 < size <= 96000:
+                    return send_json(handler, 413, {"error": "Invalid request size"})
+                value = validate_brand(json.loads(handler.rfile.read(size)))
+                a.execute(db, "INSERT INTO ss_settings(name,value) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", ("branding", json.dumps(value)))
+                a.audit(db, actor["username"], "branding_updated")
         return send_json(handler, 200, value)
     except (ValueError, UnicodeError):
         return send_json(handler, 400, {"error": "Invalid branding configuration"})
