@@ -184,7 +184,7 @@
   </section>
   <details id="branding-settings">
     <summary>Workspace branding</summary>
-    <p>Preview branding for this session, or save deployment-wide settings as an authorized Docker administrator.</p>
+    <p>Preview branding for this session, or save deployment-wide settings as a signed-in administrator.</p>
     <form id="branding-form">
       <label for="brand-name-input">Product name</label>
       <input id="brand-name-input" maxlength="80" required value="SiteScout">
@@ -196,7 +196,7 @@
       <input id="brand-logo-input" type="file" accept="image/png">
       <button type="button" id="brand-logo-clear" class="secondary">Remove logo</button>
       <button type="submit">Apply branding</button>
-      <button type="button" id="brand-save" class="secondary">Save deployment branding (Docker admin)</button>
+      <button type="button" id="brand-save" class="secondary">Save deployment branding</button>
       <button type="button" class="secondary" id="brand-reset">Reset branding</button>
     </form>
     <p id="brand-status" role="status">Default branding active.</p>
@@ -286,12 +286,15 @@
   }
   document.getElementById('brand-save').addEventListener('click',async()=>{
     const status=document.getElementById('brand-status');
-    const token=prompt('Branding administrator token (not stored):');
-    if(!token)return;
     try{
       const brand={name:document.getElementById('brand-name-input').value,company:document.getElementById('brand-company-input').value,accent:document.getElementById('brand-color-input').value,logo:pendingLogo};
-      const response=await fetch('/api/branding',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(brand)});
-      if(!response.ok){status.textContent='Save rejected or unavailable. Docker administrator access required.';return}
+      let response=await fetch('/api/branding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(brand)});
+      if(response.status===401 && location.protocol!=='https:'){
+        const token=prompt('Legacy Docker branding administrator token (not stored):');
+        if(!token)return;
+        response=await fetch('/api/branding',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(brand)});
+      }
+      if(!response.ok){const data=await response.json();status.textContent=data.error||'Branding save rejected.';return}
       await loadDeploymentBrand();
       status.textContent='Deployment branding saved.';
     }catch(error){status.textContent='Branding save unavailable.'}
