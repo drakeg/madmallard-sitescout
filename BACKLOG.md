@@ -133,3 +133,5 @@ SS-068 follow-up: single-operator hosted sign-in and safe capture diagnostics in
 
 | SS-070 | P0 | 2 | Database-backed administration | Secure initial owner, individual accounts, revocable sessions, role checks, persistent scan settings, audit and shared quota | IN REVIEW |
 | SS-071 | P0 | 2 | Administration completion | Persistent branding migration, account recovery, PostgreSQL integration and HTTPS end-to-end validation | READY |
+
+SS-071 branding increment is in review; remaining P0 work: owner recovery, hosted live scan and ARM64 deployment verification.
