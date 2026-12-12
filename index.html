@@ -74,6 +74,14 @@
       <button type="button" id="capture-logout">Sign out</button>
       <p id="capture-login-status" role="status">Sign in once for hosted scanning.</p>
     </form>
+    <details id="password-settings" hidden><summary>Change password</summary>
+      <form id="password-change-form">
+        <label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required maxlength="1024">
+        <label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="1024">
+        <label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="1024">
+        <button>Change password and sign out</button><p id="password-status" role="status"></p>
+      </form>
+    </details>
     <details id="account-admin" hidden><summary>Administration</summary>
       <form id="scan-settings-form"><label><input type="checkbox" id="scan-enabled"> Enable website scans</label><label for="scan-limit">Scans per user per minute</label><input id="scan-limit" type="number" min="1" max="20" required><button>Save settings</button></form>
       <h3>Users</h3><pre id="account-users"></pre>
@@ -398,9 +406,11 @@
   }
   async function refreshAccount(){
     byId('account-admin').hidden=true;
+    byId('password-settings').hidden=true;
     try{
       const data=await accountRequest({action:'status'});
       byId('setup-fields').hidden=!data.setup_required;
+      byId('password-settings').hidden=!data.user;
       loginStatus.textContent=data.user?'Signed in as '+data.user.username:data.setup_required?'Create the initial owner to begin.':'Sign in to scan websites.';
       if(data.user && ['owner','admin'].includes(data.user.role)){
         showAdmin(await accountRequest({action:'list'}));
@@ -421,6 +431,16 @@
   byId('create-owner').addEventListener('click',()=>{
     const field=byId('setup-token'),setup_token=field.value;field.value='';
     accountAction({action:'setup',...loginValues(),setup_token});
+  });
+  byId('password-change-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const current=byId('current-password'), next=byId('new-password'), confirm=byId('confirm-password');
+    const status=byId('password-status');
+    if(next.value!==confirm.value){status.textContent='New passwords do not match.';return}
+    const payload={action:'change_password',current_password:current.value,new_password:next.value};
+    current.value=next.value=confirm.value='';
+    try{await accountRequest(payload);await refreshAccount();loginStatus.textContent='Password changed. Sign in with your new password.'}
+    catch(error){status.textContent=error.message}
   });
   byId('capture-logout').addEventListener('click',()=>accountAction({action:'logout'}));
   async function adminAction(payload){
