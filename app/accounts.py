@@ -184,3 +184,21 @@ def administer(db, actor, data):
     return {"users":[dict(r) for r in execute(db,"SELECT username,role,active FROM ss_users ORDER BY username")],
             "settings":settings(db),
             "audit":[dict(r) for r in execute(db,"SELECT actor,event,created FROM ss_events ORDER BY created DESC LIMIT 50")]}
+
+
+def change_password(db, token, current, replacement):
+    lock(db)
+    actor = identity(db, token)
+    if not actor:
+        return "Sign in first"
+    name = actor["username"]
+    if not throttle(db, name, "password_change_attempt", 5, 300):
+        return "Too many password attempts; retry later"
+    row = execute(db, "SELECT password_hash FROM ss_users WHERE username=?", (name,)).fetchone()
+    if not verify(current, row["password_hash"]):
+        return "Current password is incorrect"
+    new_hash = password_hash(replacement)
+    execute(db, "UPDATE ss_users SET password_hash=? WHERE username=?", (new_hash, name))
+    execute(db, "DELETE FROM ss_sessions WHERE username=?", (name,))
+    audit(db, name, "password_changed")
+    return None

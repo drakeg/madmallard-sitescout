@@ -45,6 +45,14 @@ def respond(handler):
                 else:
                     cookie=session+"; Max-Age=3600"
                     result={"ok":True,"user":a.identity(db,session)}
+            elif action=="change_password":
+                error=a.change_password(db,token(handler.headers),data.get("current_password"),data.get("new_password"))
+                if error:
+                    status=429 if error.startswith("Too many") else 400
+                    result={"error":error}
+                else:
+                    cookie="; Max-Age=0"
+                    result={"ok":True}
             elif action=="logout":
                 a.logout(db,token(handler.headers))
                 cookie="; Max-Age=0"

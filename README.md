@@ -270,3 +270,6 @@ Replaces the hosted shared-password login. Set `SITESCOUT_DATABASE_URL` to an op
 
 ### Managed customer branding (SS-071)
 In managed account mode, signed-in owners and administrators can save product name, company, accent and PNG logo through Workspace branding. Both Docker and hosted deployments share the database-backed branding endpoint. Existing Docker branding files are imported on first read when no database profile exists; subsequent reads use the database. Legacy unmanaged Docker installations retain their private token mechanism. Public branding reads expose only branding fields, not credentials. Changes are audited.
+
+### Change your password
+Sign in and open Change password. Enter the existing password and a replacement of at least 12 characters. Successful changes revoke all sessions for that account, including the current browser session. Sign in again using the replacement. Failed attempts are rate-limited. Forgotten owner password recovery is not yet implemented.
