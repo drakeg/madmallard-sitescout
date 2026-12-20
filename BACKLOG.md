@@ -135,3 +135,5 @@ SS-068 follow-up: single-operator hosted sign-in and safe capture diagnostics in
 | SS-071 | P0 | 2 | Administration completion | Persistent branding migration, account recovery, PostgreSQL integration and HTTPS end-to-end validation | READY |
 
 SS-071 branding increment is in review; remaining P0 work: owner recovery, hosted live scan and ARM64 deployment verification.
+
+| SS-073 | P0 | 0/1 | Public home page and account UX | Collapse account sign-in, preserve primary analyzer experience, display actionable 401/503 account errors and verified auth state; browser+unit tests; hosted DB provisioning tracked separately | IN PROGRESS |

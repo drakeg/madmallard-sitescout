@@ -270,3 +270,10 @@ Replaces the hosted shared-password login. Set `SITESCOUT_DATABASE_URL` to an op
 
 ### Managed customer branding (SS-071)
 In managed account mode, signed-in owners and administrators can save product name, company, accent and PNG logo through Workspace branding. Both Docker and hosted deployments share the database-backed branding endpoint. Existing Docker branding files are imported on first read when no database profile exists; subsequent reads use the database. Legacy unmanaged Docker installations retain their private token mechanism. Public branding reads expose only branding fields, not credentials. Changes are audited.
+
+
+### Account access on hosted SiteScout
+
+The public homepage puts URL inspection first; **Sign in** in the navigation expands a compact, separate **Account access** panel. The sign-in form does not occupy the primary analysis section. Successful account verification shows the signed-in user and a Sign out control; failed credentials show a visible error. When the deployment has not configured its account database, the panel explicitly explains that sign-in is unavailable.
+
+Production accounts require a persistent PostgreSQL database configured with `SITESCOUT_DATABASE_URL` on the Vercel project; this is **not** created by deploying the dashboard. Never use ephemeral SQLite for Vercel or copy local QA credentials into production. The environment also requires authorized initial-owner bootstrap via the application's supported setup process. Vercel preview SSO is an independent access gate; application credentials cannot bypass it.

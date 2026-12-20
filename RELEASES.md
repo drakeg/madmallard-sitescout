@@ -19,3 +19,8 @@ Release when a meaningful tested increment is ready, not automatically after eve
 5. Verify Compose deployment and smoke tests; document known limitations.
 
 No release is implied by a merge. Sprint 0 scaffold is unreleased until checks are complete.
+
+### Unreleased — SS-073 login experience
+- Moved account access out of the primary URL analysis form into a compact, collapsed navigation-accessible section.
+- Preserved invalid-password feedback and surfaced unconfigured-database errors. Synthetic sign-in/out browser regression and API fallback coverage added.
+- Hosted authentication remains unavailable until a secure persistent production database is provisioned. No customer-data or production authentication changes in this increment.

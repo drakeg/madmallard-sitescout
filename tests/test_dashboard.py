@@ -151,3 +151,14 @@ class DashboardTests(unittest.TestCase):
         import json
         config = json.loads(Path("vercel.json").read_text())
         self.assertEqual(config["rewrites"][0]["destination"], "/api/health")
+
+class AccountAccessLayoutTests(unittest.TestCase):
+    def test_login_is_collapsed_and_separate_from_main_analyzer(self):
+        html=DASHBOARD.read_text()
+        self.assertIn('<details id="account-access"',html)
+        self.assertIn('id="nav-signin"',html)
+        self.assertIn('id="capture-login-status" role="status" aria-live="polite"',html)
+        self.assertLess(html.index('</details>\n\n  <section aria-labelledby="url-analyzer-title">'),html.index('id="url-analysis-form"'))
+        self.assertIn("Sign-in is unavailable: the site administrator has not configured the account database.",html)
+        self.assertIn("accountMessage(error.message,true)",html)
+        self.assertIn("showSignIn();return;",html)

@@ -48,12 +48,22 @@
     #url-analysis-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;align-items:center}#url-analysis-form label{grid-column:1/-1;margin:0}#website-url{grid-column:1/-1;font-size:1.1rem;padding:1rem}#url-analysis-form button{grid-column:1/-1;justify-self:start;margin:.4rem 0}#url-analysis-results{min-height:0}
     .scope-guide .explainer{border:0;padding:0;background:transparent}.export-actions{display:flex;flex-wrap:wrap;gap:.5rem}.export-actions button{margin:0}.export-actions button:disabled{opacity:.55}
     #site-report-title{margin-bottom:.5rem}#site-report-form textarea{min-height:160px}details summary{padding:.35rem 0}details[open]>summary{margin-bottom:.8rem}
+    #account-access{padding:.65rem 1.25rem;background:#f9fbf7;border:1px solid #d8ded5}
+    #account-access>summary{font-size:.88rem;font-weight:650;color:#315b47;padding:.3rem 0}
+    #account-access[open]{padding:1.1rem 1.25rem}
+    #account-access h2{font-size:1.15rem;margin:.3rem 0}
+    #capture-login-form{max-width:360px}
+    #capture-login-form label{margin:.7rem 0 .35rem}
+    #capture-login-form button{margin:.75rem .4rem 0 0}
+    #capture-login-status{font-size:.87rem;margin:.8rem 0 0}
+    #capture-login-status[data-error="true"]{color:#982f28;font-weight:650}
+    [hidden]{display:none!important}
     @media(max-width:600px){header{padding:1rem}#url-analysis-form button{width:100%}.export-actions button{width:100%}}
   </style>
 </head>
 <body>
 <a class="skip" href="#url-analyzer-title">Skip to analysis</a>
-<nav class="workspace-nav" aria-label="Workspace navigation"><a class="wordmark" href="#top"><span aria-hidden="true" class="mark">⌖</span> <span id="nav-brand-name">SiteScout</span></a><div><a href="#url-analyzer-title">Inspect</a><a href="#site-report-title">Reports</a><a href="#advanced-html-analysis" onclick="document.getElementById('advanced-html-analysis').open=true">Tools</a><a href="#branding-settings" onclick="document.getElementById('branding-settings').open=true">Settings</a></div></nav>
+<nav class="workspace-nav" aria-label="Workspace navigation"><a class="wordmark" href="#top"><span aria-hidden="true" class="mark">⌖</span> <span id="nav-brand-name">SiteScout</span></a><div><a href="#url-analyzer-title">Inspect</a><a href="#site-report-title">Reports</a><a href="#advanced-html-analysis" onclick="document.getElementById('advanced-html-analysis').open=true">Tools</a><a href="#branding-settings" onclick="document.getElementById('branding-settings').open=true">Settings</a><a href="#account-access" id="nav-signin">Sign in</a></div></nav>
 <header id="top">
   <div class="eyebrow" id="brand-company">Website intelligence workspace</div>
   <img id="brand-logo" alt="" hidden style="max-width:180px;max-height:90px;object-fit:contain">
@@ -61,18 +71,20 @@
   <p>Website inspection and actionable client reports.</p>
 </header>
 <main>
-
-  <section aria-labelledby="url-analyzer-title">
-    <h2 id="url-analyzer-title">Analyze a website URL</h2>
-    <p>Enter a website to inspect its source, discover related pages and identify improvements.</p>
+  <details id="account-access" aria-label="Account access">
+    <summary>Account access</summary>
+    <h2>Sign in to your workspace</h2>
+    <p class="hint">Sign in is for existing SiteScout accounts. You can explore inspection tools below without a login prompt.</p>
     <form id="capture-login-form">
-      <label for="capture-username">Username</label><input id="capture-username" autocomplete="username" required maxlength="100">
-      <label for="capture-password">Password</label>
-      <input id="capture-password" type="password" autocomplete="current-password" required maxlength="1024">
-      <button type="submit">Sign in</button>
+      <div id="login-credentials">
+        <label for="capture-username">Username</label><input id="capture-username" autocomplete="username" required maxlength="100">
+        <label for="capture-password">Password</label>
+        <input id="capture-password" type="password" autocomplete="current-password" required maxlength="1024">
+        <button type="submit" id="login-submit">Sign in</button>
+      </div>
       <div id="setup-fields" hidden><label for="setup-token">One-time setup authorization</label><input id="setup-token" type="password" autocomplete="off"><button type="button" id="create-owner">Create initial owner</button></div>
-      <button type="button" id="capture-logout">Sign out</button>
-      <p id="capture-login-status" role="status">Sign in once for hosted scanning.</p>
+      <button type="button" id="capture-logout" hidden>Sign out</button>
+      <p id="capture-login-status" role="status" aria-live="polite">Checking account availability…</p>
     </form>
     <details id="account-admin" hidden><summary>Administration</summary>
       <form id="scan-settings-form"><label><input type="checkbox" id="scan-enabled"> Enable website scans</label><label for="scan-limit">Scans per user per minute</label><input id="scan-limit" type="number" min="1" max="20" required><button>Save settings</button></form>
@@ -80,6 +92,11 @@
       <form id="account-user-form"><label for="admin-user">Username</label><input id="admin-user" required maxlength="100"><label for="admin-password">Password (required for new users)</label><input id="admin-password" type="password" autocomplete="new-password"><label for="admin-role">Role</label><select id="admin-role"><option value="operator">Operator</option><option value="admin">Administrator</option></select><label><input id="admin-active" type="checkbox" checked> Active</label><button type="submit">Create account</button><button type="button" id="update-account">Update account</button></form>
       <h3>Recent audit events</h3><pre id="account-audit"></pre><p id="admin-status" role="status"></p>
     </details>
+  </details>
+
+  <section aria-labelledby="url-analyzer-title">
+    <h2 id="url-analyzer-title">Analyze a website URL</h2>
+    <p>Enter a website to inspect its source, discover related pages and identify improvements.</p>
     <form id="url-analysis-form">
       <label for="website-url">Website URL</label>
       <input id="website-url" type="text" inputmode="url" required maxlength="2048" placeholder="example.com" autocomplete="url">
@@ -384,10 +401,27 @@
   const loginForm=document.getElementById('capture-login-form');
   const loginStatus=document.getElementById('capture-login-status');
   const byId=id=>document.getElementById(id);
+  const accountPanel=byId('account-access');
+  const signinLink=byId('nav-signin');
+  function accountMessage(message,isError=false){
+    loginStatus.textContent=message;
+    loginStatus.dataset.error=String(isError);
+  }
+  function showSignIn(){
+    accountPanel.open=true;
+    accountPanel.scrollIntoView({block:'nearest'});
+    if(!byId('login-credentials').hidden)byId('capture-username').focus();
+  }
+  signinLink.addEventListener('click',()=>{accountPanel.open=true});
   async function accountRequest(payload){
     const response=await fetch('/api/capture_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',credentials:'same-origin'});
-    const data=await response.json();
-    if(!response.ok) throw Error(data.error||'Account request failed');
+    let data;
+    try{data=await response.json()}catch(_error){throw Error('The login service returned an unreadable response. Please try again later.')}
+    if(!response.ok){
+      if(response.status===503&&data.error==='Account database is not configured')
+        throw Error('Sign-in is unavailable: the site administrator has not configured the account database.');
+      throw Error(data.error||'Sign-in failed (HTTP '+response.status+'). Please try again.');
+    }
     return data;
   }
   function showAdmin(data){
@@ -400,17 +434,29 @@
     byId('account-admin').hidden=true;
     try{
       const data=await accountRequest({action:'status'});
-      byId('setup-fields').hidden=!data.setup_required;
-      loginStatus.textContent=data.user?'Signed in as '+data.user.username:data.setup_required?'Create the initial owner to begin.':'Sign in to scan websites.';
-      if(data.user && ['owner','admin'].includes(data.user.role)){
+      const signedIn=Boolean(data.user);
+      byId('login-credentials').hidden=signedIn;
+      byId('capture-logout').hidden=!signedIn;
+      byId('setup-fields').hidden=signedIn||!data.setup_required;
+      signinLink.textContent=signedIn?'My account':'Sign in';
+      accountMessage(signedIn?'Signed in as '+data.user.username+'.':data.setup_required?'Account setup is required.':'Sign in with your SiteScout account.');
+      if(signedIn && ['owner','admin'].includes(data.user.role)){
         showAdmin(await accountRequest({action:'list'}));
         byId('account-admin').hidden=false;
       }
-    }catch(error){loginStatus.textContent=error.message}
+    }catch(error){accountMessage(error.message,true)}
   }
   async function accountAction(payload){
-    try{await accountRequest(payload);await refreshAccount()}
-    catch(error){loginStatus.textContent=error.message}
+    const button=byId('login-submit');
+    button.disabled=true;
+    accountMessage(payload.action==='login'?'Checking credentials…':'Processing account request…');
+    try{
+      await accountRequest(payload);
+      await refreshAccount();
+    }catch(error){
+      accountMessage(error.message,true);
+      showSignIn();
+    }finally{button.disabled=false}
   }
   function loginValues(){
     const field=byId('capture-password'), password=field.value;
@@ -434,8 +480,8 @@
   }
   byId('account-user-form').addEventListener('submit',event=>{event.preventDefault();userAction('create_user')});
   byId('update-account').addEventListener('click',()=>userAction('update_user'));
-  if(location.protocol!=='https:') loginForm.hidden=true;
-  else refreshAccount();
+  if(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)) refreshAccount();
+  else accountMessage('For account security, sign in over HTTPS.',true);
   document.getElementById('url-analysis-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const output=document.getElementById('url-analysis-results');
@@ -460,9 +506,9 @@
       });
       let response=await send(null);
       if(response.status===401 && location.protocol==='https:'){
-        output.textContent='Sign in using the hosted operator login, then retry.';
+        output.textContent='Sign in to your workspace and retry the website analysis.';
         siteReportOutput.textContent='No new report available.';
-        document.getElementById('capture-password').focus();return;
+        showSignIn();return;
       }
       if(response.status===401){
         const token=prompt('This host requires a private capture token. Enter it only on localhost or HTTPS:');

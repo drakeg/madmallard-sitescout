@@ -1,0 +1,49 @@
+/* SiteScout sign-in UX regression: always use synthetic intercepted responses. */
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  try{
+    const page=await browser.newPage();
+    let status='unconfigured';
+    await page.route('**/api/capture_login',async route=>{
+      const body=route.request().postDataJSON();
+      if(body.action==='status'){
+        if(status==='unconfigured')return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Account database is not configured'})});
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({setup_required:false,user:status==='signed-in'?{username:'qa_operator',role:'operator'}:null})});
+      }
+      if(body.action==='login'){
+        assert.equal(body.username,'qa_operator');
+        if(body.password==='correct-pass'){status='signed-in';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,user:{username:'qa_operator',role:'operator'}})});}
+        return route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Invalid username or password'})});
+      }
+      if(body.action==='logout'){status='configured';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});}
+      throw Error('Unexpected request '+body.action);
+    });
+    const origin=process.env.SITESCOUT_BROWSER_URL||'http://127.0.0.1:8087';
+    const response=await page.goto(origin,{waitUntil:'domcontentloaded'});
+    assert.equal(response.status(),200);
+    assert.equal(await page.locator('#account-access').evaluate(e=>e.open),false,'Sign-in must not dominate home page');
+    assert.equal(await page.locator('#url-analysis-form').isVisible(),true);
+    assert.equal(await page.locator('#capture-username').isVisible(),false);
+    await page.locator('#nav-signin').click();
+    await page.locator('#capture-login-status').getByText('Sign-in is unavailable:',{exact:false}).waitFor();
+    assert.equal(await page.locator('#capture-login-status').getAttribute('data-error'),'true');
+    status='configured';
+    await page.locator('#capture-username').fill('qa_operator');
+    await page.locator('#capture-password').fill('incorrect-pass');
+    await page.locator('#login-submit').click();
+    await page.locator('#capture-login-status').getByText('Invalid username or password').waitFor();
+    assert.equal(await page.locator('#capture-password').inputValue(),'');
+    assert.equal(await page.locator('#account-access').evaluate(e=>e.open),true);
+    await page.locator('#capture-password').fill('correct-pass');
+    await page.locator('#login-submit').click();
+    await page.locator('#capture-login-status').getByText('Signed in as qa_operator.').waitFor();
+    assert.equal(await page.locator('#login-credentials').isVisible(),false);
+    assert.equal(await page.locator('#capture-logout').isVisible(),true);
+    await page.locator('#capture-logout').click();
+    await page.locator('#capture-login-status').getByText('Sign in with your SiteScout account.').waitFor();
+    assert.equal(await page.locator('#login-credentials').isVisible(),true);
+    console.log('PASS: collapsed account access, 503 explanation, invalid credentials, login, logout');
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});
