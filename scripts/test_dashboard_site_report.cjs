@@ -20,7 +20,7 @@ async function main() {
     if (!elements.has(id)) {
       elements.set(id, {
         value: '', disabled: id === 'site-report-export', textContent: '',
-        files: [], listeners: {}, focus() { this.focused = true; },
+        files: [], listeners: {}, dataset: {}, scrollIntoView() {}, focus() { this.focused = true; },
         addEventListener(name, fn) { this.listeners[name] = fn; },
         requestSubmit() { return this.listeners.submit?.({ preventDefault() {} }); },
         children: [], replaceChildren() { this.children = []; },
@@ -130,8 +130,9 @@ async function main() {
   requiresToken=true;
   operatorToken=null;
   await liveForm.listeners.submit({preventDefault(){}});
-  assert.match(liveResult.textContent,/Sign in using the hosted operator login/);
-  assert.equal(element('capture-password').focused,true);
+  assert.match(liveResult.textContent,/Sign in to your workspace and retry/);
+  assert.equal(element('account-access').open,true);
+  assert.equal(element('capture-username').focused,true);
   ctx.location.protocol='http:';
   await liveForm.listeners.submit({preventDefault(){}});
   assert.match(liveResult.textContent,/requires a capture token/);

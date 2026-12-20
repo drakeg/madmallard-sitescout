@@ -277,3 +277,6 @@ In managed account mode, signed-in owners and administrators can save product na
 The public homepage puts URL inspection first; **Sign in** in the navigation expands a compact, separate **Account access** panel. The sign-in form does not occupy the primary analysis section. Successful account verification shows the signed-in user and a Sign out control; failed credentials show a visible error. When the deployment has not configured its account database, the panel explicitly explains that sign-in is unavailable.
 
 Production accounts require a persistent PostgreSQL database configured with `SITESCOUT_DATABASE_URL` on the Vercel project; this is **not** created by deploying the dashboard. Never use ephemeral SQLite for Vercel or copy local QA credentials into production. The environment also requires authorized initial-owner bootstrap via the application's supported setup process. Vercel preview SSO is an independent access gate; application credentials cannot bypass it.
+
+### Change your password
+Sign in and open Change password. Enter the existing password and a replacement of at least 12 characters. Successful changes revoke all sessions for that account, including the current browser session. Sign in again using the replacement. Failed attempts are rate-limited. Forgotten owner password recovery is not yet implemented.
