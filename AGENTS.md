@@ -1,5 +1,15 @@
 # Agent Instructions
 
+## Paperclip runtime binding
+
+This checkout is the authorized SiteScout workspace for Paperclip agents. Use only
+`drakeg/madmallard-sitescout`, track `main` unless an assigned issue specifies a
+different ref, and preserve the existing Vercel project linkage. The checkout
+root is `/paperclip/workers/madmallard-sitescout`; do not reuse or modify the
+Filmcraft checkout. Do not place credentials, tokens, or production/customer
+data in this workspace. All publication and review gates in the company-wide
+instructions remain mandatory.
+
 Read README.md, ARCHITECTURE.md, SPRINTS.md, BACKLOG.md, CONTRIBUTING.md, SECURITY.md, and RELEASES.md before changes.
 
 ## Operating rules

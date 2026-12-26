@@ -19,3 +19,6 @@ Release when a meaningful tested increment is ready, not automatically after eve
 5. Verify Compose deployment and smoke tests; document known limitations.
 
 No release is implied by a merge. Sprint 0 scaffold is unreleased until checks are complete.
+
+## Commercial readiness
+Demo: **Pass**; core workflows: **Partial**; deployment/onboarding, pricing, support: **Unknown**. This is an offline dashboard/report tool; no sales activation implied.

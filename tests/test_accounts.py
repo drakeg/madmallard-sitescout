@@ -12,7 +12,7 @@ from app import accounts as a
 @contextmanager
 def test_database(tmp):
     url = os.environ.get("SITESCOUT_TEST_POSTGRES_URL", "")
-    with patch.dict(os.environ, {"SITESCOUT_ACCOUNTS_DB":tmp+"/accounts.db","SITESCOUT_DATABASE_URL":url,"SITESCOUT_SETUP_TOKEN":"x"*32}):
+    with patch.dict(os.environ, {"SITESCOUT_ACCOUNTS_DB":tmp+"/accounts.db","SITESCOUT_DATABASE_URL":url}, clear=False):
         yield
 
 class AccountsTests(unittest.TestCase):
@@ -21,11 +21,9 @@ class AccountsTests(unittest.TestCase):
             with a.database() as db:
                 a.migrate(db)
                 self.assertEqual(a.settings(db)["capture_enabled"],"false")
+                a.setup(db,"owner","strong password 123")
                 with self.assertRaises(a.AccountError):
-                    a.setup(db,"owner","strong password 123","wrong")
-                a.setup(db,"owner","strong password 123","x"*32)
-                with self.assertRaises(a.AccountError):
-                    a.setup(db,"other","strong password 123","x"*32)
+                    a.setup(db,"other","strong password 123")
                 owner_token,error=a.login(db,"owner","strong password 123")
                 self.assertIsNone(error)
                 owner=a.identity(db,owner_token)

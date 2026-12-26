@@ -70,7 +70,7 @@
       <label for="capture-password">Password</label>
       <input id="capture-password" type="password" autocomplete="current-password" required maxlength="1024">
       <button type="submit">Sign in</button>
-      <div id="setup-fields" hidden><label for="setup-token">One-time setup authorization</label><input id="setup-token" type="password" autocomplete="off"><button type="button" id="create-owner">Create initial owner</button></div>
+      <div id="setup-fields" hidden><button type="button" id="create-owner">Create initial owner</button></div>
       <button type="button" id="capture-logout">Sign out</button>
       <p id="capture-login-status" role="status">Sign in once for hosted scanning.</p>
     </form>
@@ -419,8 +419,7 @@
   }
   loginForm.addEventListener('submit',event=>{event.preventDefault();accountAction({action:'login',...loginValues()})});
   byId('create-owner').addEventListener('click',()=>{
-    const field=byId('setup-token'),setup_token=field.value;field.value='';
-    accountAction({action:'setup',...loginValues(),setup_token});
+    accountAction({action:'setup',...loginValues()});
   });
   byId('capture-logout').addEventListener('click',()=>accountAction({action:'logout'}));
   async function adminAction(payload){

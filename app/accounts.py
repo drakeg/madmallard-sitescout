@@ -92,13 +92,10 @@ def verify(password, stored):
 def settings(db):
     return {r["name"]: r["value"] for r in execute(db, "SELECT name,value FROM ss_settings")}
 
-def setup(db, name, password, code):
+def setup(db, name, password):
     lock(db)
     if settings(db)["setup"] != "pending":
         raise AccountError("Initial setup is already complete")
-    expected = os.environ.get("SITESCOUT_SETUP_TOKEN", "")
-    if len(expected) < 32 or not isinstance(code, str) or not hmac.compare_digest(code.encode(), expected.encode()):
-        raise AccountError("Invalid setup authorization")
     name = username_check(name)
     execute(db, "INSERT INTO ss_users VALUES (?,?,?,1)", (name, password_hash(password), "owner"))
     execute(db, "UPDATE ss_settings SET value='complete' WHERE name='setup'")

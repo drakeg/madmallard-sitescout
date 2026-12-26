@@ -210,3 +210,8 @@ SS-068 follow-up: hosted operator sign-in via expiring Secure/HttpOnly cookie, w
 Replace shared operator password with database-backed owner/admin/operator accounts, revocable sessions, protected one-time setup, GUI scan enablement and quotas, user management, and audit events. SQLite regression tests and PostgreSQL deployment path; production verification, persistent branding and recovery remain gates.
 
 SS-071 increment: database-backed branding with existing profile migration, role checks, shared hosted/Docker route, and regression coverage on both database engines. Owner recovery and live deployment validation remain pending.
+
+## Commercial workstream
+- Owner: Jane (discovery); Morgan/Bob (readiness gates).
+- Gates: demo **Pass**; core workflows **Partial**; deployment/onboarding **Unknown**; pricing **Unknown**; support **Unknown**.
+- Acceptance: hosted onboarding, customer-site verification, pricing hypothesis, and support runbook.

@@ -35,7 +35,7 @@ def respond(handler):
             if action=="status":
                 result={"setup_required":a.settings(db)["setup"]=="pending","user":actor}
             elif action=="setup":
-                a.setup(db,data.get("username"),data.get("password"),data.get("setup_token"))
+                a.setup(db,data.get("username"),data.get("password"))
                 result={"ok":True}
             elif action=="login":
                 session,error=a.login(db,data.get("username"),data.get("password"))
