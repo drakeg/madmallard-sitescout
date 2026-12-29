@@ -22,3 +22,8 @@ No release is implied by a merge. Sprint 0 scaffold is unreleased until checks a
 
 ## Commercial readiness
 Demo: **Pass**; core workflows: **Partial**; deployment/onboarding, pricing, support: **Unknown**. This is an offline dashboard/report tool; no sales activation implied.
+
+### Unreleased — SS-074 security hardening
+- Restored required out-of-band first-owner authorization, preventing an unauthenticated visitor from claiming a newly created or pending hosted Owner account.
+- Startup without a configured `SITESCOUT_SETUP_TOKEN` fails closed for owner creation; application account login and existing users are not disabled.
+- Added regression coverage and updated Docker configuration. Live deployment verification remains required.

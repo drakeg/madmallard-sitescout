@@ -12,7 +12,7 @@ from app import accounts as a
 @contextmanager
 def test_database(tmp):
     url = os.environ.get("SITESCOUT_TEST_POSTGRES_URL", "")
-    with patch.dict(os.environ, {"SITESCOUT_ACCOUNTS_DB":tmp+"/accounts.db","SITESCOUT_DATABASE_URL":url}, clear=False):
+    with patch.dict(os.environ, {"SITESCOUT_ACCOUNTS_DB":tmp+"/accounts.db","SITESCOUT_DATABASE_URL":url,"SITESCOUT_SETUP_TOKEN":"test-setup-authorization-for-ci-use-only-123456"}, clear=False):
         yield
 
 class AccountsTests(unittest.TestCase):
@@ -21,9 +21,15 @@ class AccountsTests(unittest.TestCase):
             with a.database() as db:
                 a.migrate(db)
                 self.assertEqual(a.settings(db)["capture_enabled"],"false")
-                a.setup(db,"owner","strong password 123")
+                with self.assertRaises(PermissionError):
+                    a.setup(db,"owner","strong password 123")
+                with self.assertRaises(PermissionError):
+                    a.setup(db,"owner","strong password 123","incorrect")
+                self.assertEqual(a.settings(db)["setup"],"pending")
+                self.assertEqual(a.execute(db,"SELECT COUNT(*) AS n FROM ss_users").fetchone()["n"],0)
+                a.setup(db,"owner","strong password 123","test-setup-authorization-for-ci-use-only-123456")
                 with self.assertRaises(a.AccountError):
-                    a.setup(db,"other","strong password 123")
+                    a.setup(db,"other","strong password 123","test-setup-authorization-for-ci-use-only-123456")
                 owner_token,error=a.login(db,"owner","strong password 123")
                 self.assertIsNone(error)
                 owner=a.identity(db,owner_token)
@@ -59,3 +65,15 @@ class AccountsTests(unittest.TestCase):
                 self.assertEqual(json.loads(a.settings(db)["branding"]), brand)
                 a.logout(db,owner_token)
                 self.assertIsNone(a.identity(db,owner_token))
+
+class OwnerSetupGuardTests(unittest.TestCase):
+    def test_missing_server_authorization_disables_setup(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {
+            "SITESCOUT_DATABASE_URL":"", "SITESCOUT_ACCOUNTS_DB":folder+"/account.db",
+            "SITESCOUT_SETUP_TOKEN":""},clear=False):
+            with a.database() as db:
+                a.migrate(db)
+                with self.assertRaisesRegex(a.AccountError,"authorization token"):
+                    a.setup(db,"firstowner","password longer than 12")
+                self.assertEqual(a.settings(db)["setup"],"pending")
+                self.assertEqual(a.execute(db,"SELECT COUNT(*) AS n FROM ss_users").fetchone()["n"],0)

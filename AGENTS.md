@@ -39,3 +39,6 @@ Prefer headless/API integrations behind the unified SiteScout interface. Before 
 
 ## Mandatory application foundation
 Prioritize database-backed accounts, secure first-run owner creation, revocable sessions, role-based administration and persistent settings before unrelated features. Routine settings belong in the GUI; database connection and bootstrap authorization remain external secrets. Test permission denial, restart persistence and deployment before claiming completion.
+
+## Critical auth security gate — SS-074
+Never remove or bypass the server-held `SITESCOUT_SETUP_TOKEN` requirement for first Owner bootstrap. An unclaimed hosted instance must deny creation without an out-of-band strong secret. Never place credentials in GitHub issues, test fixtures, browser-accessible config or logs. New migrations and deployments must retain database RLS protections, minimum privileges, and verify the initial Owner flow against missing/wrong secrets. SiteScout production uses server-side database connections, not public Data API grants.
