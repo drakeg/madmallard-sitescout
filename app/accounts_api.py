@@ -35,8 +35,7 @@ def respond(handler):
             if action=="status":
                 result={"setup_required":a.settings(db)["setup"]=="pending","user":actor}
             elif action=="setup":
-                a.setup(db,data.get("username"),data.get("password"),data.get("setup_token"))
-                result={"ok":True}
+                status,result=403,{"error":"Initial administrator account must be created by the deployment owner; public account claiming is disabled"}
             elif action=="login":
                 session,error=a.login(db,data.get("username"),data.get("password"))
                 if error:
@@ -51,6 +50,10 @@ def respond(handler):
                 result={"ok":True}
             elif not actor:
                 status,result=401,{"error":"Sign in first"}
+            elif action=="change_password":
+                a.change_password(db,actor,data.get("current_password"),data.get("new_password"))
+                cookie="; Max-Age=0"
+                result={"ok":True,"reauth_required":True}
             else:
                 result=a.administer(db,actor,data)
     except PermissionError as exc:

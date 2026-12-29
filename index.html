@@ -77,9 +77,17 @@
       <input id="capture-password" type="password" autocomplete="current-password" required maxlength="1024">
       <button type="submit" id="login-submit">Sign in</button>
       </div>
-      <div id="setup-fields" hidden><label for="setup-token">One-time setup authorization</label><input id="setup-token" type="password" autocomplete="off"><button type="button" id="create-owner">Create initial owner</button></div>
       <button type="button" id="capture-logout" hidden>Sign out</button>
       <p id="capture-login-status" role="status" aria-live="polite">Checking account availability…</p>
+    </form>
+    <form id="password-change-form" hidden>
+      <h3>Change password</h3>
+      <label for="account-current-password">Current password</label>
+      <input id="account-current-password" type="password" autocomplete="current-password" minlength="12" required>
+      <label for="account-new-password">New password</label>
+      <input id="account-new-password" type="password" autocomplete="new-password" minlength="12" required>
+      <button type="submit">Update password</button>
+      <p id="password-change-status" role="status" aria-live="polite"></p>
     </form>
     <details id="account-admin" hidden><summary>Administration</summary>
       <form id="scan-settings-form"><label><input type="checkbox" id="scan-enabled"> Enable website scans</label><label for="scan-limit">Scans per user per minute</label><input id="scan-limit" type="number" min="1" max="20" required><button>Save settings</button></form>
@@ -430,9 +438,10 @@
       const signedIn=Boolean(data.user);
       byId('login-credentials').hidden=signedIn;
       byId('capture-logout').hidden=!signedIn;
-      byId('setup-fields').hidden=signedIn||!data.setup_required;
+      byId('password-change-form').hidden=!signedIn;
+
       signinLink.textContent=signedIn?'My account':'Sign in';
-      accountMessage(signedIn?'Signed in as '+data.user.username+'.':data.setup_required?'Create the initial owner using your administrator-provided setup authorization.':'Sign in to scan websites.');
+      accountMessage(signedIn?'Signed in as '+data.user.username+'.':data.setup_required?'Administrator account not configured. Ask the deployment owner to initialize the first account.':'Sign in to scan websites.');
       if(data.user && ['owner','admin'].includes(data.user.role)){
         showAdmin(await accountRequest({action:'list'}));
         byId('account-admin').hidden=false;
@@ -453,11 +462,20 @@
     return {username:byId('capture-username').value,password};
   }
   loginForm.addEventListener('submit',event=>{event.preventDefault();accountAction({action:'login',...loginValues()})});
-  byId('create-owner').addEventListener('click',()=>{
-    const field=byId('setup-token'),setup_token=field.value;field.value='';
-    accountAction({action:'setup',...loginValues(),setup_token});
-  });
   byId('capture-logout').addEventListener('click',()=>accountAction({action:'logout'}));
+  byId('password-change-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const current=byId('account-current-password'),next=byId('account-new-password');
+    const currentValue=current.value,newValue=next.value;
+    current.value='';next.value='';
+    const status=byId('password-change-status');
+    status.textContent='Updating password…';
+    try{
+      await accountRequest({action:'change_password',current_password:currentValue,new_password:newValue});
+      await refreshAccount();
+      accountMessage('Password updated. Sign in again with your new password.');
+    }catch(error){status.textContent=error.message}
+  });
   async function adminAction(payload){
     try{showAdmin(await accountRequest(payload));byId('admin-status').textContent='Saved.'}
     catch(error){byId('admin-status').textContent=error.message}

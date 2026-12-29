@@ -92,15 +92,13 @@ def verify(password, stored):
 def settings(db):
     return {r["name"]: r["value"] for r in execute(db, "SELECT name,value FROM ss_settings")}
 
-def setup(db, name, password, setup_token=None):
-    secret = os.environ.get("SITESCOUT_SETUP_TOKEN", "")
-    if len(secret) < 32:
-        raise AccountError("Initial owner setup requires a configured authorization token")
-    if not isinstance(setup_token, str) or not hmac.compare_digest(setup_token, secret):
-        raise PermissionError("Invalid initial setup authorization")
+def setup(db, name, password):
+    """Privileged deployment bootstrap, never callable through public HTTP."""
     lock(db)
     if settings(db)["setup"] != "pending":
         raise AccountError("Initial setup is already complete")
+    if execute(db, "SELECT COUNT(*) AS n FROM ss_users").fetchone()["n"]:
+        raise AccountError("Existing accounts found; initial setup cannot run")
     name = username_check(name)
     execute(db, "INSERT INTO ss_users VALUES (?,?,?,1)", (name, password_hash(password), "owner"))
     execute(db, "UPDATE ss_settings SET value='complete' WHERE name='setup'")
@@ -145,6 +143,15 @@ def identity(db, token):
 def logout(db, token):
     if token:
         execute(db, "DELETE FROM ss_sessions WHERE digest=?", (digest(token),))
+
+def change_password(db, actor, current_password, new_password):
+    lock(db)
+    row = execute(db, "SELECT password_hash,active FROM ss_users WHERE username=?", (actor["username"],)).fetchone()
+    if not row or not row["active"] or not verify(current_password, row["password_hash"]):
+        raise AccountError("Current password is incorrect")
+    execute(db, "UPDATE ss_users SET password_hash=? WHERE username=?", (password_hash(new_password), actor["username"]))
+    execute(db, "DELETE FROM ss_sessions WHERE username=?", (actor["username"],))
+    audit(db, actor["username"], "password_changed")
 
 def administer(db, actor, data):
     lock(db)
