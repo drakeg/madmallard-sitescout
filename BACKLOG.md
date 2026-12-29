@@ -141,3 +141,5 @@ SS-071 branding increment is in review; remaining P0 work: owner recovery, hoste
 - [P1] Draft SMB positioning, pricing hypothesis, and support runbook; owner Jane; no external publication.
 
 | SS-074 | P0 CRITICAL | 0/1 | Secure first-owner setup | Restore mandatory server-held 32+ character bootstrap authorization, fail closed without configuration, preserve one-time atomic setup, test negative and successful cases, deploy and verify | IN PROGRESS |
+
+| SS-075 | P0 | 0/1 | Restore professional home/login separation | Inspection-first homepage, collapsed account panel, visible login failures and authenticated state, preserve SS-074 bootstrap security, browser tests and docs | IN REVIEW |

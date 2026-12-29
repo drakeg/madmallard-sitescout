@@ -273,3 +273,6 @@ In managed account mode, signed-in owners and administrators can save product na
 
 ### First Owner registration security
 Before creating the first Owner, set `SITESCOUT_SETUP_TOKEN` to a random secret of **at least 32 characters** in the server's protected environment. Docker Compose reads this from the operator's private `.env`; Vercel must use the secure project environment variable settings. The first-visit account form requests this one-time authorization. The application **refuses initial Owner creation entirely** when the secret is missing or too short and rejects an incorrect secret. Once Owner setup completes, further initial-owner setup requests are rejected, regardless of token. Keep credentials out of source control and rotate/remove the initial authorization after successful bootstrap. Existing users can still sign in without this environment variable.
+
+### Account access UI
+The homepage prioritizes website inspection. Select **Sign in** in the top navigation to open the compact **Account access** panel. Invalid credentials and account-service failures display clear messages; signed-in users see their account identity and Sign out. Initial Owner setup still requires the separately configured `SITESCOUT_SETUP_TOKEN`. Do not put that secret into source code or browser URLs.

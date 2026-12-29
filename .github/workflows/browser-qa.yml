@@ -35,6 +35,8 @@ jobs:
         env:
           SITESCOUT_BROWSER_URL: http://127.0.0.1:8080
         run: npm run test:browser
+      - name: Test collapsed account access and authenticated state
+        run: node scripts/login_smoke.cjs
       - name: Show server log if browser test fails
         if: failure()
         run: cat /tmp/sitescout-browser-smoke.log || true
