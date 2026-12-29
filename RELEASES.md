@@ -25,10 +25,15 @@ Demo: **Pass**; core workflows: **Partial**; deployment/onboarding, pricing, sup
 
 ### Unreleased — SS-074 security hardening
 - Restored required out-of-band first-owner authorization, preventing an unauthenticated visitor from claiming a newly created or pending hosted Owner account.
-- Startup without a configured `SITESCOUT_SETUP_TOKEN` fails closed for owner creation; application account login and existing users are not disabled.
+- Superseded by SS-076: first Owner initialization uses private administrator credential prompts, with no extra setup authorization code. Public bootstrap remains closed.
 - Added regression coverage and updated Docker configuration. Live deployment verification remains required.
 
 ### Unreleased — SS-075 homepage / account experience
 - Restore the small Sign in navigation action and collapsed Account access panel; remove full-size login form from primary analysis section.
 - Show invalid-login and service-configuration errors in an accessible live status region; reveal login panel when a scan needs authentication.
 - Preserve SS-074 protected initial-owner bootstrap and database role checks; no backend credential changes.
+
+### Unreleased — SS-076 initial administrator onboarding
+- Provisioned the first Owner through the authorized server-side database path; public first-account claiming is denied.
+- Removed the secondary setup authorization control and variable. Added a private first-owner CLI that requests only username and password, and an authenticated password-change workflow that invalidates old sessions.
+- Retained database-backed role delegation, atomic initialization and existing records. Frontend/backend and hosted verification required before claiming full rollout.

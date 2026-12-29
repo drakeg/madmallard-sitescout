@@ -24,6 +24,7 @@ const path = require('node:path');
         return route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Invalid username or password'})});
       }
       if(body.action==='logout'){status='configured';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});}
+      if(body.action==='change_password'){status='configured';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,reauth_required:true})});}
       throw Error('Unexpected request '+body.action);
     });
     const response=await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
@@ -49,6 +50,14 @@ const path = require('node:path');
     await page.locator('#capture-logout').click();
     await page.locator('#capture-login-status').getByText('Sign in to scan websites.').waitFor();
     assert.equal(await page.locator('#login-credentials').isVisible(),true);
-    console.log('PASS: collapsed account access, 503 explanation, invalid credentials, login, logout');
+    await page.locator('#capture-password').fill('correct-pass');
+    await page.locator('#login-submit').click();
+    await page.locator('#password-change-form').waitFor({state:'visible'});
+    await page.locator('#account-current-password').fill('correct-pass');
+    await page.locator('#account-new-password').fill('replacement-pass-123');
+    await page.locator('#password-change-form button').click();
+    await page.locator('#capture-login-status').getByText('Password updated.').waitFor();
+    assert.equal(await page.locator('#password-change-form').isVisible(),false);
+    console.log('PASS: collapsed account access, 503, invalid credentials, login/logout and password change');
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

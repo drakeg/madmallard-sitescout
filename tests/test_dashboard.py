@@ -159,7 +159,7 @@ class AccountAccessLayoutTests(unittest.TestCase):
         self.assertIn('<details id="account-access"',html)
         self.assertIn('id="nav-signin"',html)
         self.assertIn('id="capture-login-status" role="status" aria-live="polite"',html)
-        self.assertIn('id="setup-token"',html)
+        self.assertNotIn('id="setup-token"',html)
         self.assertLess(html.index('id="account-access"'),html.index('id="url-analyzer-title"'))
         self.assertIn("accountMessage(error.message,true)",html)
         self.assertIn('id="login-credentials"',html)
