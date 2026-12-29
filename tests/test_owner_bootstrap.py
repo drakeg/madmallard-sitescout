@@ -1,4 +1,4 @@
-"""No public administrator claiming; private initialization and self-service password change."""
+"""First-visit GUI administrator creation and self-service password change."""
 import io
 import json
 import os
@@ -28,7 +28,7 @@ class OwnerBootstrapTests(unittest.TestCase):
             with accounts.database() as db:
                 self.assertEqual(accounts.execute(db, 'SELECT COUNT(*) AS n FROM ss_users').fetchone()['n'], 1)
 
-    def test_public_setup_api_refused_when_uninitialized(self):
+    def test_first_visit_setup_api_creates_chosen_owner_and_closes(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
             'SITESCOUT_DATABASE_URL': '', 'SITESCOUT_ACCOUNTS_DB': str(Path(temp) / 'accounts.db')
         }):
@@ -38,10 +38,21 @@ class OwnerBootstrapTests(unittest.TestCase):
             req.rfile=io.BytesIO(raw)
             req.wfile=io.BytesIO()
             respond(req)
-            self.assertEqual(req.send_response.call_args.args[0],403)
+            self.assertEqual(req.send_response.call_args.args[0],200)
+            result=json.loads(req.wfile.getvalue())
+            self.assertEqual(result['user'],{'username':'unknown','role':'owner'})
+            self.assertTrue(any(call.args[0]=='Set-Cookie' for call in req.send_header.call_args_list))
             with accounts.database() as db:
-                self.assertEqual(accounts.execute(db,'SELECT COUNT(*) AS n FROM ss_users').fetchone()['n'],0)
-                self.assertEqual(accounts.settings(db)['setup'],'pending')
+                self.assertEqual(accounts.execute(db,'SELECT COUNT(*) AS n FROM ss_users').fetchone()['n'],1)
+                self.assertEqual(accounts.settings(db)['setup'],'complete')
+                self.assertEqual(accounts.login(db,'unknown','an-example-password-1234')[1],None)
+            req2=Mock()
+            req2.headers=req.headers
+            req2.rfile=io.BytesIO(raw)
+            req2.wfile=io.BytesIO()
+            respond(req2)
+            self.assertEqual(req2.send_response.call_args.args[0],400)
+            self.assertIn('already complete',req2.wfile.getvalue().decode())
 
     def test_change_password_invalidates_sessions(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {

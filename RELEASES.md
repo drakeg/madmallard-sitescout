@@ -37,3 +37,8 @@ Demo: **Pass**; core workflows: **Partial**; deployment/onboarding, pricing, sup
 - Provisioned the first Owner through the authorized server-side database path; public first-account claiming is denied.
 - Removed the secondary setup authorization control and variable. Added a private first-owner CLI that requests only username and password, and an authenticated password-change workflow that invalidates old sessions.
 - Retained database-backed role delegation, atomic initialization and existing records. Frontend/backend and hosted verification required before claiming full rollout.
+
+### Unreleased — SS-077 first-visit administrator onboarding
+- New installations present a first-visit web form for the user's selected administrator username and password, including confirmation. First successful account receives Owner privileges and signs in automatically. No temporary code, generated account, default credentials or manual CLI step.
+- Restore server-backed guarded setup API, retain one-time transactional close and ensure repeated attempts fail. Browser and backend regression tests cover first-visit behavior.
+- Existing production database records are not automatically modified by deployment; any explicitly unwanted auto-created account must be individually reviewed before reset.
