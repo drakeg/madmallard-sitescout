@@ -139,3 +139,5 @@ SS-071 branding increment is in review; remaining P0 work: owner recovery, hoste
 ## Commercial workstream
 - [P0] Verify hosted deployment/onboarding and customer-site scan; owner Bob; acceptance: authenticated smoke test.
 - [P1] Draft SMB positioning, pricing hypothesis, and support runbook; owner Jane; no external publication.
+
+| SS-074 | P0 CRITICAL | 0/1 | Secure first-owner setup | Restore mandatory server-held 32+ character bootstrap authorization, fail closed without configuration, preserve one-time atomic setup, test negative and successful cases, deploy and verify | IN PROGRESS |

@@ -92,7 +92,12 @@ def verify(password, stored):
 def settings(db):
     return {r["name"]: r["value"] for r in execute(db, "SELECT name,value FROM ss_settings")}
 
-def setup(db, name, password):
+def setup(db, name, password, setup_token=None):
+    secret = os.environ.get("SITESCOUT_SETUP_TOKEN", "")
+    if len(secret) < 32:
+        raise AccountError("Initial owner setup requires a configured authorization token")
+    if not isinstance(setup_token, str) or not hmac.compare_digest(setup_token, secret):
+        raise PermissionError("Invalid initial setup authorization")
     lock(db)
     if settings(db)["setup"] != "pending":
         raise AccountError("Initial setup is already complete")

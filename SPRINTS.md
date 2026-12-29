@@ -215,3 +215,11 @@ SS-071 increment: database-backed branding with existing profile migration, role
 - Owner: Jane (discovery); Morgan/Bob (readiness gates).
 - Gates: demo **Pass**; core workflows **Partial**; deployment/onboarding **Unknown**; pricing **Unknown**; support **Unknown**.
 - Acceptance: hosted onboarding, customer-site verification, pricing hypothesis, and support runbook.
+
+### SS-074 — P0 production owner bootstrap authorization (December 29, 2026)
+
+**Incident:** The `main` revision `30b489a` removed the one-time authorization check from initial Owner creation. Live production account status returned `setup_required: true`, making first-owner account takeover a critical risk on an unconfigured deployment.
+
+**Remediation:** Require a server-held `SITESCOUT_SETUP_TOKEN` of at least 32 characters before any Owner creation. Reject absent or incorrect authorization before changing any database records; retain atomic, single-use bootstrap once setup completes. Restore setup authorization input in the existing interface; pass secret through backend only and clear field after use. Docker Compose now forwards the optional server-side value; missing configuration intentionally fails closed. Never print the secret, publish it, or place it in a repository. This applies to both Docker and hosted Vercel.
+
+**Acceptance:** wrong/missing token cannot create an Owner or complete setup; valid configured token creates the one permitted Owner; existing account and role tests pass; CI, browser, Postgres integration and hosted smoke checked. Frontend-only deployment is not enough without secure server-side gate. Do not mark deployment complete until the live production API refuses an unauthorized setup while `setup_required` remains true.
