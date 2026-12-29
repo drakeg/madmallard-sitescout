@@ -42,3 +42,6 @@ Prioritize database-backed accounts, secure first-run owner creation, revocable 
 
 ## Critical auth security gate — SS-074
 Never remove or bypass the server-held `SITESCOUT_SETUP_TOKEN` requirement for first Owner bootstrap. An unclaimed hosted instance must deny creation without an out-of-band strong secret. Never place credentials in GitHub issues, test fixtures, browser-accessible config or logs. New migrations and deployments must retain database RLS protections, minimum privileges, and verify the initial Owner flow against missing/wrong secrets. SiteScout production uses server-side database connections, not public Data API grants.
+
+## SS-075 account UX regression guard
+Preserve the inspection-first homepage and compact, collapsed Account access panel. Browser QA must cover explicit 401/503 feedback, authenticated state/logout, and the SS-074 secure Owner bootstrap gate. Do not reintroduce a large login form on the landing page or hide important errors.

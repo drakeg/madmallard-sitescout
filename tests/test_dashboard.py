@@ -151,3 +151,15 @@ class DashboardTests(unittest.TestCase):
         import json
         config = json.loads(Path("vercel.json").read_text())
         self.assertEqual(config["rewrites"][0]["destination"], "/api/health")
+
+
+class AccountAccessLayoutTests(unittest.TestCase):
+    def test_public_homepage_is_inspection_first(self):
+        html=DASHBOARD.read_text()
+        self.assertIn('<details id="account-access"',html)
+        self.assertIn('id="nav-signin"',html)
+        self.assertIn('id="capture-login-status" role="status" aria-live="polite"',html)
+        self.assertIn('id="setup-token"',html)
+        self.assertLess(html.index('id="account-access"'),html.index('id="url-analyzer-title"'))
+        self.assertIn("accountMessage(error.message,true)",html)
+        self.assertIn('id="login-credentials"',html)
