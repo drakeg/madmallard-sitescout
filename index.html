@@ -80,6 +80,18 @@
       <button type="button" id="capture-logout" hidden>Sign out</button>
       <p id="capture-login-status" role="status" aria-live="polite">Checking account availability…</p>
     </form>
+    <form id="owner-setup-form" hidden>
+      <h2>Create your administrator account</h2>
+      <p class="hint">First-time setup: choose your own username and password. This account will be the Owner and administrator of this installation.</p>
+      <label for="owner-username">Administrator username</label>
+      <input id="owner-username" name="username" autocomplete="username" minlength="3" maxlength="100" required>
+      <label for="owner-password">Password</label>
+      <input id="owner-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required>
+      <label for="owner-confirm-password">Confirm password</label>
+      <input id="owner-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required>
+      <button type="submit" id="create-owner">Create administrator account</button>
+      <p id="owner-setup-status" role="status" aria-live="polite"></p>
+    </form>
     <form id="password-change-form" hidden>
       <h3>Change password</h3>
       <label for="account-current-password">Current password</label>
@@ -436,12 +448,18 @@
     try{
       const data=await accountRequest({action:'status'});
       const signedIn=Boolean(data.user);
-      byId('login-credentials').hidden=signedIn;
+      byId('login-credentials').hidden=signedIn||data.setup_required;
+      byId('owner-setup-form').hidden=signedIn||!data.setup_required;
       byId('capture-logout').hidden=!signedIn;
+      if(data.setup_required&&!signedIn){
+        accountPanel.open=true;
+        signinLink.textContent='Create admin account';
+        byId('owner-username').focus();
+      }
       byId('password-change-form').hidden=!signedIn;
 
-      signinLink.textContent=signedIn?'My account':'Sign in';
-      accountMessage(signedIn?'Signed in as '+data.user.username+'.':data.setup_required?'Administrator account not configured. Ask the deployment owner to initialize the first account.':'Sign in to scan websites.');
+      if(!data.setup_required||signedIn)signinLink.textContent=signedIn?'My account':'Sign in';
+      accountMessage(signedIn?'Signed in as '+data.user.username+'.':data.setup_required?'Create your administrator account below with the username and password you choose.':'Sign in to scan websites.');
       if(data.user && ['owner','admin'].includes(data.user.role)){
         showAdmin(await accountRequest({action:'list'}));
         byId('account-admin').hidden=false;
@@ -462,6 +480,25 @@
     return {username:byId('capture-username').value,password};
   }
   loginForm.addEventListener('submit',event=>{event.preventDefault();accountAction({action:'login',...loginValues()})});
+  byId('owner-setup-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const username=byId('owner-username').value.trim();
+    const password=byId('owner-password').value;
+    const confirmation=byId('owner-confirm-password').value;
+    const status=byId('owner-setup-status');
+    if(password!==confirmation){status.textContent='Passwords do not match. No administrator was created.';return}
+    if(password.length<12){status.textContent='Your password must contain at least 12 characters.';return}
+    const button=byId('create-owner');
+    button.disabled=true;
+    status.textContent='Creating administrator account…';
+    try{
+      await accountRequest({action:'setup',username,password});
+      byId('owner-password').value='';byId('owner-confirm-password').value='';
+      status.textContent='Administrator created successfully.';
+      await refreshAccount();
+    }catch(error){status.textContent=error.message;await refreshAccount()}
+    finally{button.disabled=false}
+  });
   byId('capture-logout').addEventListener('click',()=>accountAction({action:'logout'}));
   byId('password-change-form').addEventListener('submit',async event=>{
     event.preventDefault();

@@ -140,8 +140,10 @@ SS-071 branding increment is in review; remaining P0 work: owner recovery, hoste
 - [P0] Verify hosted deployment/onboarding and customer-site scan; owner Bob; acceptance: authenticated smoke test.
 - [P1] Draft SMB positioning, pricing hypothesis, and support runbook; owner Jane; no external publication.
 
-| SS-074 | P0 CRITICAL | 0/1 | Secure first-owner setup | Restore mandatory server-held 32+ character bootstrap authorization, fail closed without configuration, preserve one-time atomic setup, test negative and successful cases, deploy and verify | IN PROGRESS |
+| SS-074 | P0 CRITICAL | 0/1 | Secure first-owner setup | Historical token-based implementation superseded by SS-076 and SS-077; retain atomic first-owner gate without codes | SUPERSEDED |
 
 | SS-075 | P0 | 0/1 | Restore professional home/login separation | Inspection-first homepage, collapsed account panel, visible login failures and authenticated state, preserve SS-074 bootstrap security, browser tests and docs | IN REVIEW |
 
 | SS-076 | P0 | 0/1 | First account is Owner; no separate setup code | Create first Owner via private prompted credentials, deny public first-visitor takeover, add authenticated password change, verify production account state and document setup | IN PROGRESS |
+
+| SS-077 | P0 | 0/1 | First-visit Owner GUI with user-chosen credentials | Initial unconfigured deployment asks via browser for username/password/confirmation; creates Owner atomically, autologin, no tokens/generated credentials/CLI, blocks future setup, preserves data | IN REVIEW |

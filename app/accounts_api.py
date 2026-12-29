@@ -35,7 +35,16 @@ def respond(handler):
             if action=="status":
                 result={"setup_required":a.settings(db)["setup"]=="pending","user":actor}
             elif action=="setup":
-                status,result=403,{"error":"Initial administrator account must be created by the deployment owner; public account claiming is disabled"}
+                # One-time, transactionally closed first administrator creation.
+                # Credentials are supplied by the person using the web GUI.
+                username=data.get("username")
+                password=data.get("password")
+                a.setup(db,username,password)
+                cookie_session,error=a.login(db,username,password)
+                if error:
+                    raise a.AccountError("Administrator created; sign in with your chosen credentials")
+                cookie=cookie_session+"; Max-Age=3600"
+                result={"ok":True,"user":a.identity(db,cookie_session)}
             elif action=="login":
                 session,error=a.login(db,data.get("username"),data.get("password"))
                 if error:

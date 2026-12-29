@@ -37,6 +37,8 @@ jobs:
         run: npm run test:browser
       - name: Test collapsed account access and authenticated state
         run: node scripts/login_smoke.cjs
+      - name: Verify first-visit Owner registration through browser
+        run: node scripts/first_visit_smoke.cjs
       - name: Show server log if browser test fails
         if: failure()
         run: cat /tmp/sitescout-browser-smoke.log || true
