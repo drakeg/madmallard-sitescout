@@ -1,0 +1,28 @@
+name: Paperclip agent PR publisher
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Existing Paperclip branch (paperclip/<agent>/<task>)"
+        required: true
+        type: string
+      expected_sha:
+        description: "Exact 40-character agent commit SHA"
+        required: true
+        type: string
+      issue:
+        description: "Open GitHub issue in this repository"
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+jobs:
+  publish:
+    # Cross-project policy; maintained centrally in Mad Mallard standards.
+    uses: drakeg/madmallard-repository-standards/.github/workflows/paperclip-pr-publisher.yml@main
+    with:
+      branch: ${{ inputs.branch }}
+      expected_sha: ${{ inputs.expected_sha }}
+      issue: ${{ inputs.issue }}
