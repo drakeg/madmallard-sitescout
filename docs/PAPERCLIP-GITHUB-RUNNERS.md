@@ -80,3 +80,7 @@ current production application and database during migration.
 
 Tracking: GitHub issue #87. Older Paperclip MAD-892 was blocked with a
 local-only regression script and did not constitute a PR.
+
+## Organization-wide policy
+
+This repository is an adopter, not the source of the policy. The canonical workflow, script, deployment placement and agent operating requirements live in [Mad Mallard repository standards](https://github.com/drakeg/madmallard-repository-standards/blob/main/PAPERCLIP_GITHUB_FIRST.md), tracked by [standards issue #18](https://github.com/drakeg/madmallard-repository-standards/issues/18). SiteScout's `paperclip-pr-publish.yml` is a thin caller of the central reusable GitHub Actions workflow. Other repositories should use the same caller pattern, adapting only local CI/QA tests. GitHub Pages is preferred for static sites; SiteScout's authenticated dynamic API continues on Vercel with its existing database. The external Paperclip runner must be independently deployed and verified before retiring local services.
