@@ -69,6 +69,7 @@ def main() -> None:
     repo, branch, sha, issue, files = verify()
     existing = gh(
         f"repos/{repo}/pulls",
+        "--method", "GET",
         "-f", "state=open",
         "-f", f"head={repo.split('/')[0]}:{branch}",
         "-f", "base=main",
@@ -81,7 +82,7 @@ def main() -> None:
         return
     body = (
         f"Paperclip engineering delivery for #{issue}.\n\n"
-        f"Exact reviewed source commit: \`{sha}\`.\n"
+        f"Exact reviewed source commit: `{sha}`.\n"
         f"Changed files: {len(files)}.\n\n"
         "This workflow only publishes a review request. CI, independent review, "
         "branch protection and release acceptance remain required. No automatic merge."
