@@ -1,0 +1,49 @@
+name: Paperclip agent PR publisher
+# Trusted workflow defined on the default branch. No third-party PR code is executed
+# under the privileged publisher token. A developer/agent with write permissions
+# dispatches this after pushing a tested paperclip/ branch.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Existing Paperclip branch (paperclip/<agent>/<task>)"
+        required: true
+        type: string
+      expected_sha:
+        description: "Full 40-character commit SHA for this exact branch head"
+        required: true
+        type: string
+      issue:
+        description: "GitHub issue number tracking this deliverable"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: paperclip-publish-${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted default-branch publisher
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate exact agent revision and create PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          AGENT_BRANCH: ${{ inputs.branch }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          TRACKING_ISSUE: ${{ inputs.issue }}
+          DEFAULT_BRANCH: main
+        run: python3 scripts/publish_paperclip_pr.py
